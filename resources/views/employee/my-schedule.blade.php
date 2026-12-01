@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'My Schedule | Tempo HR')
@@ -12,7 +13,7 @@
         min-width: 0;
         margin: 0;
         padding: clamp(22px, 2.5vw, 42px) clamp(18px, 3vw, 55px);
-        color: #172E29;
+        color: var(--color-text);
         font-family: 'Inter', Arial, sans-serif;
     }
 
@@ -24,7 +25,7 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 1.1px;
@@ -35,12 +36,12 @@
         content: '';
         width: 7px;
         height: 7px;
-        background: #176454;
+        background: var(--color-primary);
         border-radius: 50%;
     }
 
     .page-title {
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(27px, 2.5vw, 38px);
         font-weight: 700;
         letter-spacing: -1.2px;
@@ -49,7 +50,7 @@
     }
 
     .page-subtitle {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: clamp(13px, 1vw, 15px);
         margin: 0;
     }
@@ -69,9 +70,9 @@
     .calendar-card,
     .stat-card,
     .upcoming-card {
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
-        box-shadow: 0 4px 16px rgba(23, 46, 41, 0.035);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        box-shadow: 0 4px 16px var(--color-shadow);
     }
 
     /* Calendar */
@@ -89,7 +90,7 @@
     }
 
     .calendar-month {
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(16px, 1.3vw, 20px);
         font-weight: 700;
         text-align: center;
@@ -101,10 +102,10 @@
         justify-content: center;
         width: 38px;
         height: 38px;
-        background: #F1F6F3;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface-alt);
+        border: 1px solid var(--color-border);
         border-radius: 11px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 24px;
         line-height: 1;
         cursor: pointer;
@@ -112,8 +113,8 @@
     }
 
     .month-button:hover {
-        background: #176454;
-        color: #FFFFFF;
+        background: var(--color-primary);
+        color: var(--color-background);
         transform: translateY(-1px);
     }
 
@@ -124,7 +125,7 @@
     }
 
     .weekday {
-        color: #82918B;
+        color: var(--color-muted);
         font-size: 11px;
         font-weight: 700;
         text-align: center;
@@ -139,8 +140,8 @@
         align-items: center;
         justify-content: center;
         gap: 3px;
-        background: #F6F8F7;
-        color: #687B74;
+        background: var(--color-background);
+        color: var(--color-muted);
         font-family: inherit;
         border: 1px solid transparent;
         border-radius: 11px;
@@ -149,7 +150,7 @@
     }
 
     .calendar-day:not(.empty):hover {
-        border-color: #176454;
+        border-color: var(--color-primary);
         transform: translateY(-2px);
     }
 
@@ -166,35 +167,35 @@
     }
 
     .calendar-day.work {
-        background: #E7F0EB;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
     }
 
     .calendar-day.work .day-number {
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .calendar-day.off {
-        background: #F6F8F7;
-        color: #82918B;
+        background: var(--color-background);
+        color: var(--color-muted);
     }
 
     .calendar-day.leave {
-        background: #FFFFFF;
-        border: 1px solid #176454;
-        color: #176454;
+        background: var(--color-surface);
+        border: 1px solid var(--color-primary);
+        color: var(--color-primary);
     }
 
     .calendar-day.selected {
-        background: #176454;
-        border-color: #176454;
-        color: #FFFFFF;
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: var(--color-background);
         box-shadow: 0 4px 10px rgba(23, 100, 84, 0.2);
     }
 
     .calendar-day.selected .day-number,
     .calendar-day.selected .day-status {
-        color: #FFFFFF;
+        color: var(--color-background);
     }
 
     .calendar-day.empty {
@@ -210,14 +211,14 @@
         gap: 16px;
         margin: 22px 2px 0;
         padding-top: 17px;
-        border-top: 1px solid #EDF1EF;
+        border-top: 1px solid var(--color-border);
     }
 
     .legend-item {
         display: flex;
         align-items: center;
         gap: 7px;
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 11px;
         font-weight: 500;
     }
@@ -230,16 +231,17 @@
     }
 
     .legend-work {
-        background: #BFD8CB;
+        background: var(--color-primary);
+        opacity: 0.55;
     }
 
     .legend-off {
-        background: #E9EEEB;
+        background: var(--color-surface-alt);
     }
 
     .legend-leave {
-        background: #FFFFFF;
-        border: 1px solid #176454;
+        background: var(--color-surface);
+        border: 1px solid var(--color-primary);
     }
 
     /* Monthly statistics */
@@ -258,14 +260,14 @@
     }
 
     .stat-label {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: clamp(10px, 0.85vw, 12px);
         font-weight: 500;
         line-height: 1.4;
     }
 
     .stat-number {
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(25px, 2.2vw, 34px);
         font-weight: 700;
         letter-spacing: -1px;
@@ -278,9 +280,9 @@
         position: relative;
         overflow: hidden;
         padding: clamp(22px, 2.2vw, 30px);
-        background: linear-gradient(135deg, #176454 0%, #124F43 100%);
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
         border-radius: 20px;
-        color: #FFFFFF;
+        color: var(--color-background);
         box-shadow: 0 8px 22px rgba(23, 100, 84, 0.13);
     }
 
@@ -301,7 +303,8 @@
     .next-shift-label {
         position: relative;
         z-index: 1;
-        color: #C4DAD1;
+        color: var(--color-background);
+        opacity: 0.8;
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -320,7 +323,8 @@
     .next-shift-details {
         position: relative;
         z-index: 1;
-        color: #D4E7DF;
+        color: var(--color-background);
+        opacity: 0.85;
         font-size: 12px;
     }
 
@@ -339,7 +343,7 @@
     }
 
     .section-title {
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(16px, 1.3vw, 20px);
         font-weight: 700;
         letter-spacing: -0.3px;
@@ -348,9 +352,9 @@
 
     .section-month {
         padding: 6px 11px;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border-radius: 20px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 10px;
         font-weight: 700;
     }
@@ -373,7 +377,7 @@
 
     .upcoming-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 7px 18px rgba(23, 46, 41, 0.07);
+        box-shadow: 0 7px 18px var(--color-shadow);
     }
 
     .shift-date {
@@ -384,9 +388,9 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border-radius: 12px;
-        color: #176454;
+        color: var(--color-primary);
     }
 
     .shift-date-label {
@@ -406,14 +410,14 @@
     }
 
     .shift-time {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 15px;
         font-weight: 700;
         margin-bottom: 5px;
     }
 
     .shift-details {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 11px;
         line-height: 1.5;
     }
@@ -426,10 +430,10 @@
         gap: 10px;
         margin-top: 15px;
         padding: 15px 17px;
-        background: #E7F0EB;
-        border: 1px solid #D5E7DC;
+        background: var(--color-surface-alt);
+        border: 1px solid var(--color-border);
         border-radius: 13px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 12px;
         font-weight: 600;
     }
@@ -442,10 +446,31 @@
         width: 23px;
         height: 23px;
         flex-shrink: 0;
-        background: #176454;
+        background: var(--color-primary);
         border-radius: 50%;
-        color: #FFFFFF;
+        color: var(--color-background);
         font-size: 12px;
+    }
+
+    /* Back button */
+
+    .back-button {
+        display: inline-block;
+        margin-bottom: 20px;
+        padding: 9px 16px;
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+        color: var(--color-primary);
+        background: var(--color-surface);
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s;
+    }
+
+    .back-button:hover {
+        background: var(--color-surface-alt);
+        color: var(--color-primary-dark);
     }
 
     /* Responsive layout */
@@ -596,26 +621,6 @@
         }
     }
 
-    .back-button {
-    display: inline-block;
-    margin-bottom: 20px;
-    padding: 9px 16px;
-    border: 1px solid #dce5e1;
-    border-radius: 8px;
-    color: #176b5b;
-    background: white;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    transition: 0.2s;
-}
-
-.back-button:hover {
-    background: #eaf3ef;
-    color: #14594d;
-}
-</style>
-
     @media (min-width: 1500px) {
         .schedule-content-grid {
             grid-template-columns: minmax(0, 1.2fr) minmax(340px, 0.8fr);
@@ -629,13 +634,6 @@
         .calendar-day {
             min-height: 65px;
         }
-<a href="{{ route('employee.time-entry') }}" class="back-button">
-    ← Back to Time Entry
-</a>
-
-    <div class="eyebrow">
-        MY TIME · PUBLISHED
-    </div>
 
         .next-shift {
             padding: 32px;
@@ -649,6 +647,10 @@
 </style>
 
 <main class="schedule-page">
+
+    <a href="{{ route('employee.time-entry') }}" class="back-button">
+        ← Back to Time Entry
+    </a>
 
     <header class="page-header">
         <div class="eyebrow">

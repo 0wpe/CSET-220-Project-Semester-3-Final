@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Time Entry | Tempo HR')
@@ -93,9 +94,9 @@
 
         body {
             margin: 0;
-            background: #F6F8F7;
+            background: var(--color-background);
             font-family: 'Inter', sans-serif;
-            color: #172E29;
+            color: var(--color-text);
         }
 
         .time-page {
@@ -112,7 +113,7 @@
         }
 
         .eyebrow {
-            color: #176454;
+            color: var(--color-primary);
             font-size: 11px;
             font-weight: 700;
             letter-spacing: .7px;
@@ -124,16 +125,17 @@
             font-weight: 650;
             margin: 0 0 5px;
             letter-spacing: -.7px;
+            color: var(--color-text);
         }
 
         .page-subtitle {
-            color: #687B74;
+            color: var(--color-muted);
             font-size: 14px;
             margin: 0;
         }
 
         .date-label {
-            color: #687B74;
+            color: var(--color-muted);
             font-size: 13px;
             font-weight: 500;
             white-space: nowrap;
@@ -147,8 +149,8 @@
         }
 
         .timer-card {
-            background: #FFFFFF;
-            border: 1px solid #E3EAE7;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
             border-radius: 22px;
             padding: clamp(24px, 3vw, 38px);
             min-width: 0;
@@ -169,14 +171,15 @@
             font-size: 15px;
             font-weight: 600;
             margin: 0;
+            color: var(--color-text);
         }
 
         .status {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            background: #E7F0EB;
-            color: #176454;
+            background: var(--color-surface-alt);
+            color: var(--color-primary);
             border-radius: 20px;
             padding: 7px 12px;
             font-size: 11px;
@@ -202,11 +205,11 @@
             font-weight: 650;
             letter-spacing: 2px;
             font-variant-numeric: tabular-nums;
-            color: #172E29;
+            color: var(--color-text);
         }
 
         .timer-description {
-            color: #687B74;
+            color: var(--color-muted);
             font-size: 13px;
             margin: 12px 0 0;
         }
@@ -235,34 +238,36 @@
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            border: 1px solid #DFE7E2;
-            background: #FFFFFF;
-            color: #172E29;
+            border: 1px solid var(--color-border);
+            background: var(--color-surface);
+            color: var(--color-text);
             transition: background .2s, border-color .2s;
         }
 
         .timer-button.primary {
-            background: #176454;
-            color: #FFFFFF;
-            border-color: #176454;
+            background: var(--color-primary);
+            color: var(--color-background);
+            border-color: var(--color-primary);
         }
 
         .timer-button.break-button {
-            background: #F2F6F3;
-            color: #176454;
-            border-color: #D5E4DB;
+            background: var(--color-surface-alt);
+            color: var(--color-primary);
+            border-color: var(--color-border);
         }
 
         .timer-button.break-button:hover:not(:disabled) {
-            background: #E7F0EB;
+            background: var(--color-surface-alt);
+            border-color: var(--color-primary);
         }
 
         .timer-button.primary:hover:not(:disabled) {
-            background: #124F42;
+            background: var(--color-primary-dark);
+            border-color: var(--color-primary-dark);
         }
 
         .timer-button:hover:not(:disabled):not(.primary):not(.break-button) {
-            background: #F2F6F3;
+            background: var(--color-surface-alt);
         }
 
         .timer-button:disabled {
@@ -271,8 +276,8 @@
         }
 
         .today-card {
-            background: #176454;
-            color: #FFFFFF;
+            background: var(--color-primary);
+            color: var(--color-background);
             border-radius: 22px;
             padding: 27px;
             display: flex;
@@ -282,7 +287,8 @@
         }
 
         .today-card-label {
-            color: #C4DAD1;
+            color: var(--color-background);
+            opacity: .75;
             font-size: 11px;
             font-weight: 600;
             letter-spacing: .6px;
@@ -297,14 +303,16 @@
         }
 
         .today-description {
-            color: #D4E7DF;
+            color: var(--color-background);
+            opacity: .85;
             font-size: 12px;
             margin: 0;
         }
 
         .today-divider {
             height: 1px;
-            background: rgba(255, 255, 255, .2);
+            background: var(--color-background);
+            opacity: .2;
             margin: 25px 0;
         }
 
@@ -321,7 +329,7 @@
         }
 
         .today-detail span:first-child {
-            color: #C4DAD1;
+            opacity: .75;
         }
 
         .today-detail span:last-child {
@@ -353,15 +361,16 @@
             font-size: 17px;
             font-weight: 650;
             margin: 0;
+            color: var(--color-text);
         }
 
         .section-caption {
-            color: #687B74;
+            color: var(--color-muted);
             font-size: 11px;
         }
 
         .view-link {
-            color: #176454;
+            color: var(--color-primary);
             font-size: 12px;
             font-weight: 600;
             text-decoration: none;
@@ -373,8 +382,8 @@
 
         .activity-card,
         .weekly-card {
-            background: #FFFFFF;
-            border: 1px solid #E3EAE7;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
             border-radius: 17px;
             padding: 0 22px;
         }
@@ -392,8 +401,8 @@
             justify-content: center;
             min-width: 42px;
             height: 30px;
-            background: #E7F0EB;
-            color: #176454;
+            background: var(--color-surface-alt);
+            color: var(--color-primary);
             border-radius: 9px;
             font-size: 11px;
             font-weight: 700;
@@ -408,11 +417,12 @@
             display: block;
             font-size: 14px;
             font-weight: 600;
+            color: var(--color-text);
         }
 
         .activity-info span {
             display: block;
-            color: #687B74;
+            color: var(--color-muted);
             font-size: 12px;
             margin-top: 5px;
         }
@@ -421,10 +431,11 @@
             font-size: 13px;
             font-weight: 600;
             white-space: nowrap;
+            color: var(--color-text);
         }
 
         .activity-bottom {
-            border-top: 1px solid #DFE7E2;
+            border-top: 1px solid var(--color-border);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -434,7 +445,7 @@
         }
 
         .muted {
-            color: #687B74;
+            color: var(--color-muted);
         }
 
         .week-row {
@@ -442,7 +453,7 @@
             justify-content: space-between;
             align-items: center;
             min-height: 65px;
-            border-bottom: 1px solid #DFE7E2;
+            border-bottom: 1px solid var(--color-border);
             gap: 12px;
         }
 
@@ -453,31 +464,32 @@
         .week-date {
             font-size: 13px;
             font-weight: 600;
+            color: var(--color-text);
         }
 
         .week-description {
-            color: #687B74;
+            color: var(--color-muted);
             font-size: 11px;
             margin-top: 5px;
         }
 
         .week-hours {
-            color: #172E29;
+            color: var(--color-text);
             font-size: 13px;
             font-weight: 600;
             white-space: nowrap;
         }
 
         .week-row.current .week-hours {
-            color: #176454;
+            color: var(--color-primary);
         }
 
         .week-row.current .week-date {
-            color: #176454;
+            color: var(--color-primary);
         }
 
         .timezone-note {
-            color: #687B74;
+            color: var(--color-muted);
             font-size: 11px;
             margin: 20px 0 0;
         }
@@ -586,13 +598,13 @@
     <main class="time-page">
 
         @if(session('success'))
-            <div role="status" style="margin-bottom: 18px; padding: 12px 16px; border-radius: 10px; background: #E7F0EB; color: #176454;">
+            <div role="status" style="margin-bottom: 18px; padding: 12px 16px; border-radius: 10px; background: var(--color-surface-alt); color: var(--color-primary);">
                 {{ session('success') }}
             </div>
         @endif
 
         @if(session('error'))
-            <div role="alert" style="margin-bottom: 18px; padding: 12px 16px; border-radius: 10px; background: #FCEFED; color: #A33B32;">
+            <div role="alert" style="margin-bottom: 18px; padding: 12px 16px; border-radius: 10px; background: rgba(220, 80, 65, .12); color: #D97970;">
                 {{ session('error') }}
             </div>
         @endif

@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Attendance')
@@ -13,9 +14,9 @@
 
     body {
         margin: 0;
-        background: #F6F8F7;
+        background: var(--color-background);
         font-family: 'Inter', sans-serif;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .attendance-page {
@@ -34,7 +35,7 @@
     }
 
     .eyebrow {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -46,10 +47,11 @@
         font-weight: 700;
         letter-spacing: -1px;
         margin: 0;
+        color: var(--color-text);
     }
 
     .page-subtitle {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 14px;
         margin: 8px 0 0;
     }
@@ -66,10 +68,10 @@
         width: 100%;
         height: 46px;
         padding: 0 14px;
-        background: #FFFFFF;
-        border: 1px solid #DFE7E2;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 11px;
-        color: #172E29;
+        color: var(--color-text);
         font-family: inherit;
         font-size: 13px;
         font-weight: 500;
@@ -78,7 +80,7 @@
     }
 
     .filter-select:focus {
-        border-color: #176454;
+        border-color: var(--color-primary);
         box-shadow: 0 0 0 3px rgba(23, 100, 84, .08);
     }
 
@@ -94,18 +96,18 @@
     .summary-card {
         min-height: 132px;
         padding: 22px;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 16px;
-        box-shadow: 0 4px 16px rgba(23, 46, 41, .035);
+        box-shadow: 0 4px 16px var(--color-shadow);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
     }
 
     .summary-card.present {
-        background: #176454;
-        border-color: #176454;
+        background: var(--color-primary);
+        border-color: var(--color-primary);
     }
 
     .summary-top {
@@ -116,21 +118,22 @@
     }
 
     .summary-label {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 12px;
         font-weight: 600;
     }
 
     .summary-card.present .summary-label {
-        color: #D4E7DF;
+        color: var(--color-background);
+        opacity: .85;
     }
 
     .summary-icon {
         width: 34px;
         height: 34px;
         border-radius: 10px;
-        background: #E7F0EB;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -140,11 +143,11 @@
 
     .summary-card.present .summary-icon {
         background: rgba(255, 255, 255, .15);
-        color: #FFFFFF;
+        color: var(--color-background);
     }
 
     .summary-number {
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(30px, 2.5vw, 38px);
         font-weight: 700;
         line-height: 1;
@@ -152,17 +155,18 @@
     }
 
     .summary-card.present .summary-number {
-        color: #FFFFFF;
+        color: var(--color-background);
     }
 
     .summary-description {
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 11px;
         margin-top: 7px;
     }
 
     .summary-card.present .summary-description {
-        color: #D4E7DF;
+        color: var(--color-background);
+        opacity: .85;
     }
 
     /* Currently clocked in */
@@ -172,8 +176,8 @@
         align-items: center;
         justify-content: space-between;
         gap: 20px;
-        background: #E7F0EB;
-        border: 1px solid #D5E5DC;
+        background: var(--color-surface-alt);
+        border: 1px solid var(--color-border);
         border-radius: 16px;
         padding: 20px 24px;
         margin-bottom: 28px;
@@ -195,13 +199,13 @@
     }
 
     .banner-title {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 14px;
         font-weight: 700;
     }
 
     .banner-subtitle {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 11px;
         margin-top: 4px;
     }
@@ -215,10 +219,10 @@
 
     .clocked-person {
         padding: 8px 12px;
-        background: rgba(255, 255, 255, .75);
-        border: 1px solid #D5E5DC;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 9px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 600;
     }
@@ -226,11 +230,11 @@
     /* Employee section */
 
     .employee-section {
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 18px;
         padding: 24px;
-        box-shadow: 0 4px 16px rgba(23, 46, 41, .035);
+        box-shadow: 0 4px 16px var(--color-shadow);
     }
 
     .employee-heading {
@@ -245,11 +249,12 @@
         font-size: 18px;
         font-weight: 700;
         margin: 0;
+        color: var(--color-text);
     }
 
     .employee-count {
-        color: #176454;
-        background: #E7F0EB;
+        color: var(--color-primary);
+        background: var(--color-surface-alt);
         border-radius: 20px;
         padding: 7px 11px;
         font-size: 11px;
@@ -267,8 +272,8 @@
         min-width: 0;
         min-height: 112px;
         padding: 17px;
-        background: #FAFBFA;
-        border: 1px solid #E8EEEA;
+        background: var(--color-background);
+        border: 1px solid var(--color-border);
         border-radius: 13px;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
@@ -280,7 +285,7 @@
     }
 
     .employee-card:hover {
-        border-color: #B8D3C6;
+        border-color: var(--color-primary);
         transform: translateY(-2px);
     }
 
@@ -298,15 +303,15 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border-radius: 12px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 12px;
         font-weight: 700;
     }
 
     .employee-name {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 13px;
         font-weight: 700;
         margin-bottom: 4px;
@@ -314,7 +319,7 @@
     }
 
     .employee-department {
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 11px;
     }
 
@@ -323,26 +328,26 @@
         align-self: start;
         padding: 6px 10px;
         border-radius: 20px;
-        background: #E7F0EB;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
         font-size: 10px;
         font-weight: 700;
         white-space: nowrap;
     }
 
     .employee-status.absent {
-        background: #FBEBDC;
-        color: #A45C2C;
+        background: rgba(164, 92, 44, .13);
+        color: #C98A5C;
     }
 
     .employee-status.clocked-in {
-        background: #E5F1FA;
-        color: #326D99;
+        background: rgba(50, 109, 153, .13);
+        color: #6DAAD5;
     }
 
     .employee-time {
         grid-column: 1;
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 11px;
     }
 
@@ -350,7 +355,7 @@
         grid-column: 2;
         grid-row: 2;
         justify-self: end;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 12px;
         font-weight: 700;
         white-space: nowrap;

@@ -1,4 +1,4 @@
-@extends('layouts.app')
+ @extends('layouts.app')
 
 @section('title', 'Admin Profile')
 
@@ -13,9 +13,9 @@
 
     body {
         margin: 0;
-        background: #F6F8F7;
+        background: var(--color-background);
         font-family: 'Inter', Arial, sans-serif;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .profile-container {
@@ -32,14 +32,14 @@
         align-items: center;
         gap: 7px;
         margin-bottom: 24px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 13px;
         font-weight: 600;
         text-decoration: none;
     }
 
     .back-link:hover {
-        color: #124F43;
+        color: var(--color-primary-dark);
         text-decoration: underline;
     }
 
@@ -53,7 +53,7 @@
 
     .workspace-label {
         margin-bottom: 7px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 700;
         letter-spacing: .8px;
@@ -61,7 +61,7 @@
 
     .profile-title {
         margin: 0;
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(27px, 2.3vw, 35px);
         font-weight: 650;
         line-height: 1.2;
@@ -69,16 +69,16 @@
 
     .profile-subtitle {
         margin: 8px 0 0;
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 13px;
     }
 
     .admin-id-label {
         padding: 9px 13px;
-        border: 1px solid #DFE7E2;
+        border: 1px solid var(--color-border);
         border-radius: 9px;
-        background: #FFFFFF;
-        color: #687B74;
+        background: var(--color-surface);
+        color: var(--color-muted);
         font-size: 12px;
         font-weight: 600;
     }
@@ -95,9 +95,9 @@
     }
 
     .success-message {
-        background: #E7F0EB;
-        border-left: 4px solid #176454;
-        color: #176454;
+        background: var(--color-surface-alt);
+        border-left: 4px solid var(--color-primary);
+        color: var(--color-primary);
     }
 
     .error-message {
@@ -117,10 +117,10 @@
         gap: 20px;
         margin-top: 27px;
         padding: 27px 30px;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 18px;
-        box-shadow: 0 3px 12px rgba(23, 46, 41, .035);
+        box-shadow: 0 3px 12px var(--color-shadow);
     }
 
     .employee-header {
@@ -136,26 +136,26 @@
         height: 82px;
         border-radius: 50%;
         flex-shrink: 0;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
     }
 
     .profile-picture {
         object-fit: cover;
-        border: 3px solid #E7F0EB;
+        border: 3px solid var(--color-surface-alt);
     }
 
     .profile-placeholder {
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 25px;
         font-weight: 700;
     }
 
     .employee-name {
         margin: 0;
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(21px, 2vw, 27px);
         font-weight: 650;
         line-height: 1.3;
@@ -164,7 +164,7 @@
 
     .employee-position {
         margin-top: 6px;
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 13px;
     }
 
@@ -180,9 +180,9 @@
         align-items: center;
         gap: 7px;
         padding: 7px 12px;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border-radius: 20px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 650;
         white-space: nowrap;
@@ -193,11 +193,11 @@
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: #176454;
+        background: var(--color-primary);
     }
 
     .employment-type {
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 12px;
         white-space: nowrap;
     }
@@ -213,9 +213,9 @@
     .edit-profile-toggle {
         min-width: 175px;
         padding: 12px 20px;
-        border: 1px solid #176454;
+        border: 1px solid var(--color-primary);
         border-radius: 9px;
-        background: #176454;
+        background: var(--color-primary);
         color: #FFFFFF;
         font-family: inherit;
         font-size: 13px;
@@ -225,14 +225,14 @@
     }
 
     .edit-profile-toggle:hover {
-        background: #124F43;
+        background: var(--color-primary-dark);
     }
 
     .edit-profile-form {
         margin-top: 17px;
         padding: 25px;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 16px;
     }
 
@@ -242,13 +242,14 @@
 
     .edit-form-heading {
         margin: 0 0 5px;
+        color: var(--color-text);
         font-size: 18px;
         font-weight: 650;
     }
 
     .edit-form-description {
         margin: 0 0 22px;
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 12px;
     }
 
@@ -266,7 +267,7 @@
     .form-group label {
         display: block;
         margin-bottom: 7px;
-        color: #52665E;
+        color: var(--color-muted);
         font-size: 12px;
         font-weight: 600;
     }
@@ -275,23 +276,23 @@
         width: 100%;
         min-height: 43px;
         padding: 10px 12px;
-        border: 1px solid #DFE7E2;
+        border: 1px solid var(--color-border);
         border-radius: 8px;
-        background: #FFFFFF;
+        background: var(--color-surface);
         font-family: inherit;
         font-size: 13px;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .form-group input:focus {
         outline: none;
-        border-color: #176454;
-        box-shadow: 0 0 0 3px rgba(23, 100, 84, .09);
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-shadow);
     }
 
     .form-group input[type="file"] {
         padding: 8px;
-        background: #F6F8F7;
+        background: var(--color-surface-alt);
     }
 
     .current-picture {
@@ -299,14 +300,14 @@
         align-items: center;
         gap: 12px;
         margin-bottom: 12px;
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 12px;
     }
 
     .current-picture img {
         width: 48px;
         height: 48px;
-        border: 2px solid #E7F0EB;
+        border: 2px solid var(--color-surface-alt);
         border-radius: 50%;
         object-fit: cover;
     }
@@ -317,7 +318,7 @@
         padding: 11px 20px;
         border: none;
         border-radius: 9px;
-        background: #176454;
+        background: var(--color-primary);
         color: #FFFFFF;
         font-family: inherit;
         font-size: 13px;
@@ -326,7 +327,7 @@
     }
 
     .save-button:hover {
-        background: #124F43;
+        background: var(--color-primary-dark);
     }
 
     /* Information sections */
@@ -348,7 +349,7 @@
         align-items: center;
         gap: 10px;
         margin: 0 0 14px;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 17px;
         font-weight: 650;
     }
@@ -359,7 +360,7 @@
         height: 19px;
         flex-shrink: 0;
         border-radius: 4px;
-        background: #176454;
+        background: var(--color-primary);
     }
 
     .details-card,
@@ -367,22 +368,22 @@
         height: calc(100% - 36px);
         min-height: 230px;
         padding: 24px;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 16px;
     }
 
     .detail-label,
     .attendance-label {
         margin-bottom: 6px;
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 11px;
         font-weight: 600;
     }
 
     .detail-value,
     .attendance-value {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 13px;
         font-weight: 550;
         overflow-wrap: anywhere;
@@ -391,7 +392,7 @@
     .detail-divider {
         height: 1px;
         margin: 18px 0;
-        background: #E3EAE7;
+        background: var(--color-border);
     }
 
     .detail-grid,
@@ -404,8 +405,8 @@
     /* Account information */
 
     .attendance-card {
-        background: #E7F0EB;
-        border-color: #E7F0EB;
+        background: var(--color-surface-alt);
+        border-color: var(--color-border);
     }
 
     .account-icon {
@@ -416,8 +417,8 @@
         height: 42px;
         margin-bottom: 22px;
         border-radius: 12px;
-        background: #FFFFFF;
-        color: #176454;
+        background: var(--color-surface);
+        color: var(--color-primary);
         font-size: 19px;
         font-weight: 700;
     }
@@ -429,16 +430,76 @@
         gap: 12px;
         margin-top: 28px;
         padding-top: 18px;
-        border-top: 1px solid rgba(23, 100, 84, .15);
-        color: #52665E;
+        border-top: 1px solid var(--color-border);
+        color: var(--color-muted);
         font-size: 12px;
     }
 
     .leave-days {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 12px;
         font-weight: 650;
         text-align: right;
+    }
+
+    /* Appearance preferences */
+
+    .appearance-card {
+        padding: 24px;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        box-shadow: 0 3px 12px var(--color-shadow);
+    }
+
+    .appearance-description {
+        margin: 0 0 18px;
+        color: var(--color-muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .appearance-form {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .appearance-form select {
+        flex: 1;
+        min-width: 0;
+        min-height: 43px;
+        padding: 10px 12px;
+        border: 1px solid var(--color-border);
+        border-radius: 8px;
+        background: var(--color-surface);
+        color: var(--color-text);
+        font-family: inherit;
+        font-size: 13px;
+    }
+
+    .appearance-form select:focus {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-shadow);
+    }
+
+    .appearance-save {
+        min-height: 43px;
+        padding: 10px 18px;
+        border: 1px solid var(--color-primary);
+        border-radius: 9px;
+        background: var(--color-primary);
+        color: #FFFFFF;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 650;
+        cursor: pointer;
+    }
+
+    .appearance-save:hover {
+        background: var(--color-primary-dark);
     }
 
     /* Leave information */
@@ -450,22 +511,22 @@
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 12px;
     }
 
     .upcoming-leave-date {
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 12px;
         font-weight: 500;
     }
 
     .approved-badge {
         padding: 6px 11px;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border-radius: 20px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 600;
         white-space: nowrap;
@@ -554,7 +615,7 @@
             width: 100%;
             justify-content: space-between;
             padding-top: 14px;
-            border-top: 1px solid #E3EAE7;
+            border-top: 1px solid var(--color-border);
         }
 
         .profile-actions {
@@ -976,6 +1037,57 @@
                     </span>
 
                 </div>
+
+            </div>
+
+        </section>
+
+        <!-- Appearance preferences -->
+
+        <section class="profile-section">
+
+            <h2 class="section-heading">
+                Appearance
+            </h2>
+
+            <div class="appearance-card">
+
+                <p class="appearance-description">
+                    Choose how you want Tempo to look. Your preference will be saved to your account.
+                </p>
+
+                <form
+                    action="{{ route('appearance.update') }}"
+                    method="POST"
+                    class="appearance-form"
+                >
+
+                    @csrf
+
+                    <select name="theme_preference" aria-label="Appearance preference">
+
+                        <option value="light"
+                            {{ (auth()->user()->theme_preference ?? 'auto') === 'light' ? 'selected' : '' }}>
+                            Light
+                        </option>
+
+                        <option value="dark"
+                            {{ (auth()->user()->theme_preference ?? 'auto') === 'dark' ? 'selected' : '' }}>
+                            Dark
+                        </option>
+
+                        <option value="auto"
+                            {{ (auth()->user()->theme_preference ?? 'auto') === 'auto' ? 'selected' : '' }}>
+                            Automatic
+                        </option>
+
+                    </select>
+
+                    <button type="submit" class="appearance-save">
+                        Save
+                    </button>
+
+                </form>
 
             </div>
 

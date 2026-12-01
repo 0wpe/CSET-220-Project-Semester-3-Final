@@ -12,14 +12,35 @@
     }
 
     .top-navbar {
+        --nav-logout-bg: #FCEFED;
+        --nav-logout-border: #F4DEDA;
+        --nav-logout-text: #A33B32;
+        --nav-logout-hover: #F8E1DD;
+
         position: relative;
         z-index: 1200;
         width: 100%;
         min-height: 76px;
         padding: 16px 20px;
-        background: #FFFFFF;
-        border-bottom: 1px solid #DFE7E2;
+        background: var(--color-surface);
+        border-bottom: 1px solid var(--color-border);
         font-family: 'Inter', Arial, sans-serif;
+    }
+
+    html[data-theme="dark"] .top-navbar {
+        --nav-logout-bg: #382522;
+        --nav-logout-border: #59352F;
+        --nav-logout-text: #FF9D91;
+        --nav-logout-hover: #49302B;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        html[data-theme="auto"] .top-navbar {
+            --nav-logout-bg: #382522;
+            --nav-logout-border: #59352F;
+            --nav-logout-text: #FF9D91;
+            --nav-logout-hover: #49302B;
+        }
     }
 
     .navbar-header {
@@ -30,7 +51,7 @@
     }
 
     .navbar-logo {
-        color: #176454;
+        color: var(--color-primary);
         font-size: clamp(25px, 2vw, 30px);
         font-weight: 700;
         text-decoration: none;
@@ -50,9 +71,9 @@
         min-width: 94px;
         height: 28px;
         padding: 0 12px;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border-radius: 20px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 600;
         letter-spacing: 0.4px;
@@ -67,8 +88,8 @@
         width: 42px;
         height: 42px;
         padding: 8px;
-        background: #E7F0EB;
-        border: 1px solid #DFE7E2;
+        background: var(--color-surface-alt);
+        border: 1px solid var(--color-border);
         border-radius: 10px;
         cursor: pointer;
     }
@@ -77,7 +98,7 @@
         display: block;
         width: 20px;
         height: 2px;
-        background: #176454;
+        background: var(--color-primary);
         border-radius: 2px;
         transition: transform 0.2s ease, opacity 0.2s ease;
     }
@@ -105,12 +126,12 @@
         padding: 24px 18px;
         flex-direction: column;
         gap: 6px;
-        background: #FFFFFF;
-        border-left: 1px solid #DFE7E2;
+        background: var(--color-surface);
+        border-left: 1px solid var(--color-border);
         overflow-y: auto;
         overscroll-behavior: contain;
         z-index: 1201;
-        box-shadow: -12px 0 35px rgba(23, 46, 41, 0.10);
+        box-shadow: -12px 0 35px var(--color-shadow);
     }
 
     .admin-navigation.open {
@@ -122,19 +143,19 @@
         align-items: center;
         justify-content: space-between;
         padding: 8px 8px 22px;
-        border-bottom: 1px solid #DFE7E2;
+        border-bottom: 1px solid var(--color-border);
         margin-bottom: 12px;
     }
 
     .mobile-navigation-heading span {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 22px;
         font-weight: 700;
         letter-spacing: -1px;
     }
 
     .mobile-navigation-heading small {
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 10px;
         font-weight: 600;
         letter-spacing: 0.7px;
@@ -147,7 +168,7 @@
         min-height: 46px;
         padding: 0 15px;
         border-radius: 10px;
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 13px;
         font-weight: 500;
         text-decoration: none;
@@ -155,12 +176,12 @@
     }
 
     .nav-link:hover {
-        background: #F0F5F2;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
     }
 
     .nav-link.active {
-        background: #176454;
+        background: var(--color-primary);
         color: #FFFFFF;
         font-weight: 600;
     }
@@ -175,13 +196,13 @@
         align-items: center;
         gap: 11px;
         padding: 16px 8px 12px;
-        border-top: 1px solid #DFE7E2;
+        border-top: 1px solid var(--color-border);
         text-decoration: none;
         min-width: 0;
     }
 
     .sidebar-profile:hover .sidebar-profile-name {
-        color: #176454;
+        color: var(--color-primary);
     }
 
     .sidebar-avatar,
@@ -191,14 +212,14 @@
         flex-shrink: 0;
         border-radius: 50%;
         object-fit: cover;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
     }
 
     .sidebar-avatar-placeholder {
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 14px;
         font-weight: 700;
     }
@@ -211,7 +232,7 @@
     .sidebar-profile-name {
         display: block;
         overflow: hidden;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 13px;
         font-weight: 600;
         text-overflow: ellipsis;
@@ -222,12 +243,12 @@
     .sidebar-profile-role {
         display: block;
         margin-top: 3px;
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 11px;
     }
 
     .sidebar-profile-arrow {
-        color: #82928C;
+        color: var(--color-muted);
         font-size: 17px;
     }
 
@@ -243,10 +264,10 @@
         width: 100%;
         min-height: 43px;
         padding: 10px 14px;
-        background: #FCEFED;
-        border: 1px solid #F4DEDA;
+        background: var(--nav-logout-bg);
+        border: 1px solid var(--nav-logout-border);
         border-radius: 9px;
-        color: #A33B32;
+        color: var(--nav-logout-text);
         font-family: inherit;
         font-size: 12px;
         font-weight: 600;
@@ -255,7 +276,7 @@
     }
 
     .sidebar-logout-button:hover {
-        background: #F8E1DD;
+        background: var(--nav-logout-hover);
     }
 
     .mobile-menu-overlay {
@@ -286,7 +307,7 @@
             padding: clamp(24px, 2.5vw, 36px) 16px 20px;
             display: flex;
             flex-direction: column;
-            border-right: 1px solid #DFE7E2;
+            border-right: 1px solid var(--color-border);
             border-bottom: none;
             overflow: hidden;
         }
@@ -295,7 +316,7 @@
             display: block;
             min-height: auto;
             padding: 0 10px 26px;
-            border-bottom: 1px solid #DFE7E2;
+            border-bottom: 1px solid var(--color-border);
         }
 
         .navbar-logo {

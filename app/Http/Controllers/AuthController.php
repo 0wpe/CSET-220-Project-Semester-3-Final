@@ -49,6 +49,20 @@ class AuthController extends Controller
         return redirect('/login');
     }
 
+    // Update the user's appearance preference
+    public function updateAppearance(Request $request)
+    {
+        $validated = $request->validate([
+            'theme_preference' => ['required', 'in:light,dark,auto'],
+        ]);
+
+        $request->user()->update([
+            'theme_preference' => $validated['theme_preference'],
+        ]);
+
+        return back()->with('success', 'Appearance preference updated.');
+    }
+
     // Helper method for role-based redirects
     protected function authenticatedRedirect($user)
     {

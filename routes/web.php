@@ -14,6 +14,11 @@ Route::get('/login', [AuthController::class, 'showLogin']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Account Appearance Preference
+Route::post('/appearance', [AuthController::class, 'updateAppearance'])
+    ->middleware('auth')
+    ->name('appearance.update');
+
 // Authenticated Employee Routes
 Route::middleware(['auth', 'role:Employee'])
     ->prefix('employee')
