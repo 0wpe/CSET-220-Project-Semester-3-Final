@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Workforce Statistics')
@@ -12,9 +13,9 @@
 
     body {
         margin: 0;
-        background: #F6F8F7;
+        background: var(--color-background);
         font-family: 'Inter', sans-serif;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .statistics-page {
@@ -31,7 +32,7 @@
     }
 
     .eyebrow {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 1.1px;
@@ -39,6 +40,7 @@
     }
 
     .page-title {
+        color: var(--color-text);
         font-size: clamp(28px, 2.2vw, 36px);
         font-weight: 700;
         line-height: 1.2;
@@ -47,7 +49,7 @@
     }
 
     .page-subtitle {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 14px;
         margin: 8px 0 0;
     }
@@ -59,10 +61,10 @@
         padding: 0 15px;
         display: flex;
         align-items: center;
-        background: #FFFFFF;
-        border: 1px solid #DFE7E2;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 12px;
-        box-shadow: 0 3px 12px rgba(23, 46, 41, .03);
+        box-shadow: 0 3px 12px var(--color-shadow);
     }
 
     .month-selector select {
@@ -71,7 +73,7 @@
         border: none;
         outline: none;
         background: transparent;
-        color: #172E29;
+        color: var(--color-text);
         font-family: inherit;
         font-size: 13px;
         font-weight: 600;
@@ -91,18 +93,18 @@
         min-width: 0;
         min-height: 132px;
         padding: 22px;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 16px;
-        box-shadow: 0 4px 16px rgba(23, 46, 41, .035);
+        box-shadow: 0 4px 16px var(--color-shadow);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
     }
 
     .summary-card.highlight {
-        background: #176454;
-        border-color: #176454;
+        background: var(--color-primary);
+        border-color: var(--color-primary);
     }
 
     .summary-top {
@@ -113,13 +115,14 @@
     }
 
     .summary-label {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 12px;
         font-weight: 600;
     }
 
     .summary-card.highlight .summary-label {
-        color: #D4E7DF;
+        color: var(--color-background);
+        opacity: .85;
     }
 
     .summary-icon {
@@ -129,19 +132,19 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #E7F0EB;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
         font-size: 15px;
         font-weight: 700;
     }
 
     .summary-card.highlight .summary-icon {
-        background: rgba(255, 255, 255, .15);
-        color: #FFFFFF;
+        background: rgba(0, 0, 0, .12);
+        color: var(--color-background);
     }
 
     .summary-value {
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(28px, 2.4vw, 36px);
         font-weight: 700;
         line-height: 1;
@@ -149,17 +152,18 @@
     }
 
     .summary-card.highlight .summary-value {
-        color: #FFFFFF;
+        color: var(--color-background);
     }
 
     .summary-description {
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 11px;
         margin-top: 8px;
     }
 
     .summary-card.highlight .summary-description {
-        color: #D4E7DF;
+        color: var(--color-background);
+        opacity: .85;
     }
 
     /* Chart layout */
@@ -173,11 +177,11 @@
 
     .chart-card {
         min-width: 0;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 18px;
         padding: clamp(20px, 2vw, 28px);
-        box-shadow: 0 4px 16px rgba(23, 46, 41, .035);
+        box-shadow: 0 4px 16px var(--color-shadow);
     }
 
     .chart-card-header {
@@ -189,14 +193,14 @@
     }
 
     .chart-heading {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 17px;
         font-weight: 700;
         margin: 0;
     }
 
     .chart-subtitle {
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 12px;
         margin: 6px 0 0;
     }
@@ -207,8 +211,8 @@
         gap: 7px;
         padding: 7px 10px;
         border-radius: 20px;
-        background: #E7F0EB;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
         font-size: 10px;
         font-weight: 700;
         white-space: nowrap;
@@ -218,7 +222,7 @@
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: #176454;
+        background: var(--color-primary);
     }
 
     /* Attendance graph */
@@ -237,7 +241,7 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 10px;
         font-weight: 500;
     }
@@ -246,13 +250,13 @@
         position: relative;
         width: 100%;
         height: clamp(210px, 20vw, 285px);
-        border-bottom: 1px solid #E3EAE7;
+        border-bottom: 1px solid var(--color-border);
         background: repeating-linear-gradient(
             to bottom,
             transparent 0,
             transparent calc(25% - 1px),
-            #EDF1EF calc(25% - 1px),
-            #EDF1EF 25%
+            var(--color-border) calc(25% - 1px),
+            var(--color-border) 25%
         );
     }
 
@@ -267,7 +271,7 @@
         display: flex;
         justify-content: space-between;
         gap: 8px;
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 10px;
         margin-top: 12px;
     }
@@ -281,10 +285,10 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        border-top: 1px solid #EDF1EF;
+        border-top: 1px solid var(--color-border);
         margin-top: 22px;
         padding-top: 16px;
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 11px;
     }
 
@@ -292,7 +296,7 @@
         display: flex;
         align-items: center;
         gap: 7px;
-        color: #687B74;
+        color: var(--color-muted);
         font-weight: 600;
     }
 
@@ -300,7 +304,7 @@
         width: 18px;
         height: 3px;
         border-radius: 5px;
-        background: #176454;
+        background: var(--color-primary);
     }
 
     .empty-chart {
@@ -309,10 +313,10 @@
         justify-content: center;
         min-height: 230px;
         padding: 24px;
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 13px;
         text-align: center;
-        background: #F8FAF9;
+        background: var(--color-background);
         border-radius: 12px;
     }
 
@@ -343,7 +347,7 @@
         position: absolute;
         width: 62%;
         height: 62%;
-        background: #FFFFFF;
+        background: var(--color-surface);
         border-radius: 50%;
     }
 
@@ -358,14 +362,14 @@
     }
 
     .pie-center-value {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 28px;
         font-weight: 700;
         line-height: 1.1;
     }
 
     .pie-center-label {
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 10px;
         font-weight: 600;
         margin-top: 4px;
@@ -393,27 +397,27 @@
     }
 
     .legend-name {
-        color: #344B43;
+        color: var(--color-text);
         font-weight: 600;
         min-width: 0;
         overflow-wrap: anywhere;
     }
 
     .legend-count {
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 11px;
         font-weight: 400;
         margin-left: 4px;
     }
 
     .legend-percent {
-        color: #176454;
+        color: var(--color-primary);
         font-weight: 700;
         white-space: nowrap;
     }
 
     .department-empty {
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 12px;
         text-align: center;
         padding: 15px 0;
@@ -426,7 +430,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 11px;
         margin-top: 22px;
     }
@@ -810,13 +814,13 @@
                                 >
                                     <stop
                                         offset="0%"
-                                        stop-color="#176454"
+                                        stop-color="var(--color-primary)"
                                         stop-opacity=".22"
                                     />
 
                                     <stop
                                         offset="100%"
-                                        stop-color="#176454"
+                                        stop-color="var(--color-primary)"
                                         stop-opacity=".01"
                                     />
                                 </linearGradient>
@@ -832,7 +836,7 @@
                             <path
                                 d="{{ $smoothPath }}"
                                 fill="none"
-                                stroke="#176454"
+                                stroke="var(--color-primary)"
                                 stroke-width="4"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
@@ -846,8 +850,8 @@
                                     cx="{{ $point['x'] }}"
                                     cy="{{ $point['y'] }}"
                                     r="6"
-                                    fill="#FFFFFF"
-                                    stroke="#176454"
+                                    fill="var(--color-surface)"
+                                    stroke="var(--color-primary)"
                                     stroke-width="3"
                                     vector-effect="non-scaling-stroke"
                                 >
