@@ -173,40 +173,40 @@ class AdminController extends Controller
     }
 
     public function destroy($id)
-{
-    $employee = Employee::with('user')->findOrFail($id);
+    {
+        $employee = Employee::with('user')->findOrFail($id);
 
-    DB::transaction(function () use ($employee) {
+        DB::transaction(function () use ($employee) {
 
-        DB::table('attendance')
-            ->where('employee_id', $employee->employee_id)
-            ->delete();
+            DB::table('attendance')
+                ->where('employee_id', $employee->employee_id)
+                ->delete();
 
-        DB::table('payroll')
-            ->where('employee_id', $employee->employee_id)
-            ->delete();
+            DB::table('payroll')
+                ->where('employee_id', $employee->employee_id)
+                ->delete();
 
-        DB::table('paychangehistory')
-            ->where('employee_id', $employee->employee_id)
-            ->delete();
+            DB::table('paychangehistory')
+                ->where('employee_id', $employee->employee_id)
+                ->delete();
 
-        DB::table('leaverequest')
-            ->where('employee_id', $employee->employee_id)
-            ->delete();
+            DB::table('leaverequest')
+                ->where('employee_id', $employee->employee_id)
+                ->delete();
 
-        DB::table('shiftassignments')
-            ->where('employee_id', $employee->employee_id)
-            ->delete();
+            DB::table('shiftassignments')
+                ->where('employee_id', $employee->employee_id)
+                ->delete();
 
-        $userId = $employee->user_id;
+            $userId = $employee->user_id;
 
-        $employee->delete();
+            $employee->delete();
 
-        User::where('user_id', $userId)->delete();
-    });
+            User::where('user_id', $userId)->delete();
+        });
 
-    return redirect()->back()->with('success', 'Employee permanently deleted.');
-}
+        return redirect()->back()->with('success', 'Employee permanently deleted.');
+    }
 
     public function profileView($id)
     {
