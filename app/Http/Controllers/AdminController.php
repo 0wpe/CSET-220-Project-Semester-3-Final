@@ -45,34 +45,76 @@ class AdminController extends Controller
     }
 
    public function store(Request $request)
-{
-    $validatedData = $request->validate([
-        'first_name' => 'required|string|max:100',
-        'last_name' => 'required|string|max:100',
-        'email' => 'required|email|unique:users,email',
-        'department_id' => 'required|exists:departments,department_id',
-        'designation' => 'nullable|string|max:255',
-        'base_salary' => 'nullable|numeric|min:0',
-        'hourly_rate' => 'nullable|numeric|min:0',
-        'pay_type' => 'required|in:Hourly,Salaried',
-    ]);
-
-    $temporaryPassword = Str::random(12);
-
-    DB::transaction(function () use ($validatedData, $temporaryPassword) {
-
-        $user = User::create([
-            'first_name' => $validatedData['first_name'],
-            'last_name' => $validatedData['last_name'],
-            'email' => $validatedData['email'],
-            'password' => Hash::make($temporaryPassword),
-            'role' => 'employee',
+    {
+        $validatedData = $request->validate([
+            'first_name' => 'required|string|max:100',
+            'last_name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email',
+            'department_id' => 'required|exists:departments,department_id',
+            'designation' => 'nullable|string|max:255',
+            'base_salary' => 'nullable|numeric|min:0',
+            'hourly_rate' => 'nullable|numeric|min:0',
+            'pay_type' => 'required|in:Hourly,Salaried',
         ]);
 
-        Employee::create([
-            'user_id' => $user->user_id,
+        $temporaryPassword = Str::random(12);
+
+        DB::transaction(function () use ($validatedData, $temporaryPassword) {
+
+            $user = User::create([
+                'first_name' => $validatedData['first_name'],
+                'last_name' => $validatedData['last_name'],
+                'email' => $validatedData['email'],
+                'password' => Hash::make($temporaryPassword),
+                'role' => 'employee',
+            ]);
+
+            Employee::create([
+                'user_id' => $user->user_id,
+                'department_id' => $validatedData['department_id'],
+                'designation' => $validatedData['designation'] ?? null,
+                'base_salary' => $validatedData['base_salary'] ?? 0,
+                'hourly_rate' => $validatedData['hourly_rate'] ?? 0,
+                'pay_type' => $validatedData['pay_type'],
+            ]);
+
+        });
+
+        return redirect()->back()
+            ->with('success', 'Employee added successfully.')
+            ->with('temporaryPassword', $temporaryPassword);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $employee = Employee::with('user')->findOrFail($id);
+
+        $validatedData = $request->validate([
+            'email' => 'required|email|unique:Users,email,' . $employee->user_id . ',user_id',
+            'department_id' => 'required|exists:Departments,department_id',
+            'designation' => 'nullable|string|max:255',
+            'base_salary' => 'nullable|numeric|min:0',
+            'hourly_rate' => 'nullable|numeric|min:0',
+            'pay_type' => 'required|in:Hourly,Salaried',
+            'password' => 'nullable|string|min:8|confirmed',
+        ]);
+
+        DB::transaction(function () use ($employee, $validatedData) {
+
+        $employee->user->update([
+            'email' => $validatedData['email'],
+        ]);
+
+        // Update password only if a new one was entered
+        if (!empty($validatedData['password'])) {
+            $employee->user->update([
+                'password' => Hash::make($validatedData['password'])
+            ]);
+        }
+
+        $employee->update([
             'department_id' => $validatedData['department_id'],
-            'designation' => $validatedData['designation'] ?? null,
+            'designation' => $validatedData['designation'],
             'base_salary' => $validatedData['base_salary'] ?? 0,
             'hourly_rate' => $validatedData['hourly_rate'] ?? 0,
             'pay_type' => $validatedData['pay_type'],
@@ -80,50 +122,8 @@ class AdminController extends Controller
 
     });
 
-    return redirect()->back()
-        ->with('success', 'Employee added successfully.')
-        ->with('temporaryPassword', $temporaryPassword);
-}
-
-    public function update(Request $request, $id)
-{
-    $employee = Employee::with('user')->findOrFail($id);
-
-    $validatedData = $request->validate([
-        'email' => 'required|email|unique:Users,email,' . $employee->user_id . ',user_id',
-        'department_id' => 'required|exists:Departments,department_id',
-        'designation' => 'nullable|string|max:255',
-        'base_salary' => 'nullable|numeric|min:0',
-        'hourly_rate' => 'nullable|numeric|min:0',
-        'pay_type' => 'required|in:Hourly,Salaried',
-        'password' => 'nullable|string|min:8|confirmed',
-    ]);
-
-    DB::transaction(function () use ($employee, $validatedData) {
-
-    $employee->user->update([
-        'email' => $validatedData['email'],
-    ]);
-
-    // Update password only if a new one was entered
-    if (!empty($validatedData['password'])) {
-        $employee->user->update([
-            'password' => Hash::make($validatedData['password'])
-        ]);
+        return redirect()->back()->with('success', 'Employee updated successfully.');
     }
-
-    $employee->update([
-        'department_id' => $validatedData['department_id'],
-        'designation' => $validatedData['designation'],
-        'base_salary' => $validatedData['base_salary'] ?? 0,
-        'hourly_rate' => $validatedData['hourly_rate'] ?? 0,
-        'pay_type' => $validatedData['pay_type'],
-    ]);
-
-});
-
-    return redirect()->back()->with('success', 'Employee updated successfully.');
-}
 
     public function updateProfile(Request $request)
     {
