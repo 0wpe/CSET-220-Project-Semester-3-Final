@@ -15,10 +15,51 @@
         min-height: 100%;
     }
 
+    /*
+    |--------------------------------------------------------------------------
+    | Login Automatic Theme
+    |--------------------------------------------------------------------------
+    | Login is public and must always follow the browser's preferred scheme.
+    | It does not use an authenticated user's saved theme preference.
+    */
+
+    :root {
+        --login-brand-bg: #176454;
+        --login-brand-text: #FFFFFF;
+        --login-brand-muted: #B9D9CB;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --color-primary: #35DDB4;
+            --color-primary-dark: #20B994;
+            --color-background: #071513;
+            --color-surface: #102522;
+            --color-surface-alt: #17332E;
+            --color-text: #F0F7F4;
+            --color-muted: #A5BBB3;
+            --color-border: #28443D;
+            --color-accent: #42E5BD;
+            --color-shadow: rgba(0, 0, 0, 0.25);
+
+            --login-brand-bg: #102522;
+            --login-brand-text: #F0F7F4;
+            --login-brand-muted: #A5BBB3;
+
+            color-scheme: dark;
+        }
+    }
+
+    @media (prefers-color-scheme: light) {
+        :root {
+            color-scheme: light;
+        }
+    }
+
     body {
-        background: #F6F8F7;
+        background: var(--color-background);
         font-family: 'Inter', sans-serif;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .login-page {
@@ -28,16 +69,22 @@
         display: flex;
         flex-direction: column;
         padding: 18px 24px 35px;
+        background: var(--color-background);
     }
 
     /* Mobile heading */
 
     .login-header {
         margin-bottom: 24px;
+        text-align: center;
+    }
+
+    .brand-content {
+        width: 100%;
     }
 
     .eyebrow {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -45,17 +92,27 @@
     }
 
     .page-title {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 28px;
         font-weight: 700;
         letter-spacing: -0.7px;
-        margin: 0 0 5px;
+        line-height: 1.2;
+        margin: 0 0 8px;
     }
 
     .page-subtitle {
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 13px;
+        line-height: 1.6;
         margin: 0;
+    }
+
+    .welcome-decoration {
+        display: none;
+    }
+
+    .welcome-footer {
+        display: none;
     }
 
     /* Login area */
@@ -71,35 +128,40 @@
         width: 100%;
         max-width: 440px;
         padding: 24px;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 18px;
-        box-shadow: 0 8px 30px rgba(23, 46, 41, .05);
+        box-shadow: 0 8px 30px var(--color-shadow);
     }
 
     .card-title {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 18px;
         font-weight: 700;
+        line-height: 1.35;
         margin: 0 0 6px;
+        text-align: center;
     }
 
     .card-description {
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 12px;
+        line-height: 1.5;
         margin: 0 0 25px;
+        text-align: center;
     }
 
     /* Error alert */
 
     .error-alert {
-        background: #FDF2F2;
-        border: 1px solid #F8D7DA;
-        color: #A94442;
+        background: rgba(169, 68, 66, 0.09);
+        border: 1px solid rgba(169, 68, 66, 0.25);
+        color: #D97970;
         padding: 12px 14px;
         border-radius: 10px;
         font-size: 12px;
         margin-bottom: 20px;
+        overflow-wrap: anywhere;
     }
 
     .error-alert ul {
@@ -117,32 +179,39 @@
     }
 
     .form-label {
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 11px;
         font-weight: 600;
     }
 
     .form-input {
         width: 100%;
+        min-width: 0;
         height: 49px;
         padding: 0 13px;
-        background: #FFFFFF;
-        border: 1px solid #DFE7E2;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 10px;
-        color: #172E29;
+        color: var(--color-text);
         font-family: inherit;
         font-size: 13px;
         outline: none;
         transition: border-color .2s, box-shadow .2s;
     }
 
+    .form-input::placeholder {
+        color: var(--color-muted);
+        opacity: .75;
+    }
+
     .form-input:focus {
-        border-color: #176454;
-        box-shadow: 0 0 0 3px rgba(23, 100, 84, .08);
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-shadow);
     }
 
     .password-wrapper {
         position: relative;
+        width: 100%;
     }
 
     .password-wrapper .form-input {
@@ -156,7 +225,7 @@
         transform: translateY(-50%);
         background: none;
         border: none;
-        color: #176454;
+        color: var(--color-primary);
         font-family: inherit;
         font-size: 11px;
         font-weight: 700;
@@ -168,6 +237,7 @@
     .remember-row {
         display: flex;
         align-items: center;
+        justify-content: flex-start;
         gap: 9px;
         margin: 22px 0 25px;
     }
@@ -175,12 +245,12 @@
     .remember-checkbox {
         width: 17px;
         height: 17px;
-        accent-color: #176454;
+        accent-color: var(--color-primary);
         cursor: pointer;
     }
 
     .remember-label {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 12px;
         font-weight: 500;
         cursor: pointer;
@@ -191,10 +261,10 @@
     .login-button {
         width: 100%;
         height: 49px;
-        background: #176454;
+        background: var(--color-primary);
         border: none;
         border-radius: 11px;
-        color: #FFFFFF;
+        color: var(--color-background);
         font-family: inherit;
         font-size: 14px;
         font-weight: 700;
@@ -203,7 +273,7 @@
     }
 
     .login-button:hover {
-        background: #125447;
+        background: var(--color-primary-dark);
         transform: translateY(-1px);
     }
 
@@ -214,30 +284,34 @@
         max-width: 440px;
         margin-top: 17px;
         padding: 16px 18px;
-        background: #E7F0EB;
-        border: 1px solid #D9E8DF;
+        background: var(--color-surface-alt);
+        border: 1px solid var(--color-border);
         border-radius: 12px;
+        text-align: center;
     }
 
     .guidance-title {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 12px;
         font-weight: 700;
         margin-bottom: 5px;
     }
 
     .guidance-text {
-        color: #176454;
+        color: var(--color-text);
         font-size: 12px;
-        line-height: 1.5;
+        line-height: 1.6;
+        overflow-wrap: break-word;
     }
 
     .login-footer {
         width: 100%;
         max-width: 440px;
         margin: 25px auto 0;
-        color: #8A9993;
+        color: var(--color-muted);
         font-size: 11px;
+        line-height: 1.5;
+        text-align: center;
     }
 
     /* Desktop split layout */
@@ -250,7 +324,7 @@
             padding: 0;
             display: grid;
             grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
-            background: #FFFFFF;
+            background: var(--color-background);
         }
 
         /* Left welcome panel */
@@ -259,13 +333,14 @@
             min-height: 100%;
             margin: 0;
             padding: clamp(45px, 6vw, 100px);
-            background: #176454;
-            color: #FFFFFF;
+            background: var(--login-brand-bg);
+            color: var(--login-brand-text);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             position: relative;
             overflow: hidden;
+            text-align: left;
         }
 
         .login-header::before {
@@ -298,28 +373,31 @@
         }
 
         .login-header .eyebrow {
-            color: #B9D9CB;
+            color: var(--login-brand-muted);
             font-size: 12px;
             letter-spacing: 2px;
             margin-bottom: 24px;
         }
 
         .login-header .page-title {
-            color: #FFFFFF;
+            color: var(--login-brand-text);
             font-size: clamp(42px, 4.5vw, 66px);
             line-height: 1.12;
             letter-spacing: -2px;
             margin-bottom: 18px;
+            text-align: left;
         }
 
         .login-header .page-subtitle {
-            color: #D4E7DF;
+            color: var(--login-brand-muted);
             font-size: clamp(15px, 1.2vw, 18px);
             line-height: 1.7;
             max-width: 420px;
+            text-align: left;
         }
 
         .welcome-decoration {
+            display: block;
             position: relative;
             z-index: 1;
             margin-top: 50px;
@@ -329,10 +407,11 @@
             background: rgba(255, 255, 255, .08);
             border-radius: 16px;
             backdrop-filter: blur(8px);
+            text-align: left;
         }
 
         .decoration-label {
-            color: #B9D9CB;
+            color: var(--login-brand-muted);
             font-size: 10px;
             font-weight: 700;
             letter-spacing: 1.2px;
@@ -340,16 +419,17 @@
         }
 
         .decoration-text {
-            color: #FFFFFF;
+            color: var(--login-brand-text);
             font-size: 15px;
             line-height: 1.6;
             font-weight: 500;
         }
 
         .welcome-footer {
+            display: block;
             position: relative;
             z-index: 1;
-            color: #B9D9CB;
+            color: var(--login-brand-muted);
             font-size: 11px;
             margin-top: 45px;
         }
@@ -363,23 +443,25 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: #F6F8F7;
+            background: var(--color-background);
         }
 
         .login-card {
             max-width: 480px;
             padding: clamp(28px, 3vw, 42px);
             border-radius: 20px;
-            box-shadow: 0 12px 40px rgba(23, 46, 41, .06);
+            box-shadow: 0 12px 40px var(--color-shadow);
         }
 
         .card-title {
             font-size: 22px;
+            text-align: left;
         }
 
         .card-description {
             font-size: 13px;
             margin-bottom: 32px;
+            text-align: left;
         }
 
         .form-group {
@@ -422,6 +504,7 @@
             max-width: 480px;
             margin-top: 20px;
             padding: 18px 20px;
+            text-align: left;
         }
 
         .guidance-title {
@@ -435,6 +518,7 @@
         .login-footer {
             max-width: 480px;
             margin-top: 25px;
+            text-align: left;
         }
     }
 
@@ -459,17 +543,25 @@
 
     @media (max-width: 480px) {
         .login-page {
-            padding-left: 20px;
-            padding-right: 20px;
+            padding: 28px 20px 30px;
+        }
+
+        .login-header {
+            margin-bottom: 22px;
         }
 
         .login-card {
             max-width: none;
+            padding: 23px 20px;
         }
 
         .access-guidance,
         .login-footer {
             max-width: none;
+        }
+
+        .page-title {
+            font-size: 27px;
         }
     }
 </style>
@@ -554,7 +646,7 @@
                         type="email"
                         id="email"
                         name="email"
-                        placeholder="email"
+                        placeholder="name@company.com"
                         value="{{ old('email') }}"
                         required
                     >
@@ -639,12 +731,14 @@
     const passwordInput = document.getElementById('password');
     const passwordToggle = document.getElementById('password-toggle');
 
-    passwordToggle.addEventListener('click', function () {
-        const isPassword = passwordInput.type === 'password';
+    if (passwordInput && passwordToggle) {
+        passwordToggle.addEventListener('click', function () {
+            const isPassword = passwordInput.type === 'password';
 
-        passwordInput.type = isPassword ? 'text' : 'password';
-        passwordToggle.textContent = isPassword ? 'Hide' : 'Show';
-    });
+            passwordInput.type = isPassword ? 'text' : 'password';
+            passwordToggle.textContent = isPassword ? 'Hide' : 'Show';
+        });
+    }
 </script>
 
 @endsection

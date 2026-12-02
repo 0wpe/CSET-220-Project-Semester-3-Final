@@ -32,7 +32,7 @@
             color-scheme: light;
         }
 
-        /* Dark Theme */
+        /* Manual Dark Theme */
         html[data-theme="dark"] {
             --color-primary: #35DDB4;
             --color-primary-dark: #20B994;
@@ -48,7 +48,7 @@
             color-scheme: dark;
         }
 
-        /* Automatic Theme */
+        /* Automatic Theme: Follow Browser/Device Preference */
         @media (prefers-color-scheme: dark) {
             html[data-theme="auto"] {
                 --color-primary: #35DDB4;
