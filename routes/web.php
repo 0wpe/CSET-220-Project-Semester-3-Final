@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -7,20 +6,24 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\LeaveRequestController;
+use App\Http\Middleware\EnsureCurrentServerBoot;
 
 // Login
-Route::get('/', [AuthController::class, 'showLogin'])->name('login');
-Route::get('/login', [AuthController::class, 'showLogin']);
+Route::middleware([EnsureCurrentServerBoot::class])->group(function () {
+    Route::get('/', [AuthController::class, 'showLogin'])->name('login');
+    Route::get('/login', [AuthController::class, 'showLogin']);
+});
+
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Account Appearance Preference
 Route::post('/appearance', [AuthController::class, 'updateAppearance'])
-    ->middleware('auth')
+    ->middleware(['auth', EnsureCurrentServerBoot::class])
     ->name('appearance.update');
 
 // Authenticated Employee Routes
-Route::middleware(['auth', 'role:Employee'])
+Route::middleware([EnsureCurrentServerBoot::class, 'auth', 'role:Employee'])
     ->prefix('employee')
     ->group(function () {
 
@@ -74,7 +77,7 @@ Route::middleware(['auth', 'role:Employee'])
     });
 
 // Authenticated Admin Routes
-Route::middleware(['auth', 'role:Admin'])
+Route::middleware([EnsureCurrentServerBoot::class, 'auth', 'role:Admin'])
     ->prefix('admin')
     ->group(function () {
 
