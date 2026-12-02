@@ -12,7 +12,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton('server.boot_id', fn () => (string) Str::uuid());
+        $this->app->singleton('server.boot_id', function () {
+            static $bootId = null;
+
+            if ($bootId === null) {
+                $bootId = (string) Str::uuid();
+            }
+
+            return $bootId;
+        });
     }
 
     /**
