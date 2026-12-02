@@ -30,6 +30,7 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, false)) {
             $request->session()->regenerate();
             $request->session()->put('server_boot_id', app('server.boot_id'));
+            $request->session()->save();
 
             return $this->authenticatedRedirect(Auth::user());
         }
