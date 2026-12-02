@@ -12,15 +12,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton('server.boot_id', function () {
-            $path = storage_path('framework/server_boot_id');
-
-            if (! file_exists($path)) {
-                file_put_contents($path, (string) Str::uuid());
-            }
-
-            return trim((string) file_get_contents($path));
-        });
+        $this->app->singleton('server.boot_id', fn () => (string) Str::uuid());
     }
 
     /**
