@@ -16,10 +16,17 @@ class EnsureCurrentServerBoot
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // Let login routes pass through so we don't trigger redirect loops on / or /login
+        if ($request->is('/', 'login')) {
+            return $next($request);
+        }
+
         if (app()->isLocal()) {
             $sessionBootId = $request->session()->get('server_boot_id');
             $currentBootId = app('server.boot_id');
 
+            // Only invalidate if a prior server boot ID was stored in this session
+            // and it no longer matches the currently running server process.
             if ($sessionBootId !== null && $sessionBootId !== $currentBootId) {
                 Auth::logout();
                 $request->session()->invalidate();
