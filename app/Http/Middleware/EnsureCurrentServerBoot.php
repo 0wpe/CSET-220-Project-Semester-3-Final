@@ -16,11 +16,11 @@ class EnsureCurrentServerBoot
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (app()->isLocal() && Auth::check()) {
+        if (app()->isLocal()) {
             $sessionBootId = $request->session()->get('server_boot_id');
             $currentBootId = app('server.boot_id');
 
-            if ($sessionBootId !== $currentBootId) {
+            if ($sessionBootId !== null && $sessionBootId !== $currentBootId) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
