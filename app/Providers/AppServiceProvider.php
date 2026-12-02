@@ -13,13 +13,13 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton('server.boot_id', function () {
-            static $bootId = null;
+            $path = storage_path('framework/server_boot_id');
 
-            if ($bootId === null) {
-                $bootId = (string) Str::uuid();
+            if (! file_exists($path)) {
+                file_put_contents($path, (string) Str::uuid());
             }
 
-            return $bootId;
+            return trim((string) file_get_contents($path));
         });
     }
 
