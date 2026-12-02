@@ -29,6 +29,7 @@ class AuthController extends Controller
         // Attempt to authenticate using the custom 'Users' table model
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $request->session()->put('server_boot_id', app('server.boot_id'));
 
             return $this->authenticatedRedirect(Auth::user());
         }
