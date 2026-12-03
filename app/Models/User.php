@@ -11,14 +11,11 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    protected $table = 'users';
-
-    protected $primaryKey = 'id';
-
+    protected $table = 'Users';
+    protected $primaryKey = 'user_id';
     public $timestamps = false;
 
     protected $fillable = [
-        'name',
         'first_name',
         'last_name',
         'email',
