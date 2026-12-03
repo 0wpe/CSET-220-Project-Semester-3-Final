@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Your Payslips | Tempo HR')
@@ -12,7 +13,7 @@
         min-width: 0;
         margin: 0;
         padding: clamp(22px, 2.5vw, 42px) clamp(18px, 3vw, 55px);
-        color: #172E29;
+        color: var(--color-text);
         font-family: 'Inter', Arial, sans-serif;
     }
 
@@ -24,7 +25,7 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 1.1px;
@@ -35,12 +36,12 @@
         content: '';
         width: 7px;
         height: 7px;
-        background: #176454;
+        background: var(--color-primary);
         border-radius: 50%;
     }
 
     .page-title {
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(27px, 2.5vw, 38px);
         font-weight: 700;
         letter-spacing: -1.2px;
@@ -49,7 +50,7 @@
     }
 
     .page-subtitle {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: clamp(13px, 1vw, 15px);
         margin: 0;
     }
@@ -72,9 +73,9 @@
         position: relative;
         overflow: hidden;
         padding: clamp(24px, 2.5vw, 32px);
-        background: linear-gradient(135deg, #176454 0%, #124F43 100%);
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
         border-radius: 20px;
-        color: #FFFFFF;
+        color: var(--color-background);
         box-shadow: 0 8px 22px rgba(23, 100, 84, 0.13);
     }
 
@@ -95,7 +96,8 @@
     .latest-label {
         position: relative;
         z-index: 1;
-        color: #C4DAD1;
+        color: var(--color-background);
+        opacity: 0.8;
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -115,7 +117,8 @@
     .latest-date {
         position: relative;
         z-index: 1;
-        color: #D4E7DF;
+        color: var(--color-background);
+        opacity: 0.85;
         font-size: 12px;
     }
 
@@ -134,7 +137,7 @@
     }
 
     .section-title {
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(17px, 1.4vw, 20px);
         font-weight: 700;
         letter-spacing: -0.3px;
@@ -143,9 +146,9 @@
 
     .section-year {
         padding: 6px 11px;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border-radius: 20px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 700;
     }
@@ -154,10 +157,10 @@
 
     .payslip-card {
         padding: clamp(19px, 2vw, 26px);
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 18px;
-        box-shadow: 0 4px 16px rgba(23, 46, 41, 0.035);
+        box-shadow: 0 4px 16px var(--color-shadow);
     }
 
     .payslip-header {
@@ -168,7 +171,7 @@
     }
 
     .payslip-month {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 18px;
         font-weight: 700;
         margin: 0;
@@ -176,22 +179,22 @@
 
     .paid-badge {
         padding: 6px 11px;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border-radius: 20px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 10px;
         font-weight: 700;
         white-space: nowrap;
     }
 
     .employee-name {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 12px;
         margin-top: 9px;
     }
 
     .period-label {
-        color: #82918B;
+        color: var(--color-muted);
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 0.7px;
@@ -201,14 +204,14 @@
     }
 
     .period-date {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 13px;
         font-weight: 600;
     }
 
     .payslip-divider {
         height: 1px;
-        background: #E7EDE9;
+        background: var(--color-border);
         margin: 17px 0;
     }
 
@@ -218,12 +221,12 @@
         align-items: center;
         gap: 12px;
         margin: 17px 0;
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 12px;
     }
 
     .earning-amount {
-        color: #172E29;
+        color: var(--color-text);
         font-weight: 600;
         white-space: nowrap;
     }
@@ -233,13 +236,13 @@
         justify-content: space-between;
         align-items: center;
         gap: 12px;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 16px;
         font-weight: 700;
     }
 
     .net-pay-amount {
-        color: #176454;
+        color: var(--color-primary);
         white-space: nowrap;
     }
 
@@ -248,10 +251,10 @@
         min-height: 47px;
         margin-top: 22px;
         padding: 12px 16px;
-        background: #176454;
+        background: var(--color-primary);
         border: none;
         border-radius: 12px;
-        color: #FFFFFF;
+        color: var(--color-background);
         font-family: inherit;
         font-size: 13px;
         font-weight: 700;
@@ -264,19 +267,19 @@
     }
 
     .download-button:hover {
-        background: #124F43;
+        background: var(--color-primary-dark);
         transform: translateY(-1px);
     }
 
     /* Previous payslips */
 
     .previous-payslip {
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 15px;
         margin-top: 12px;
         overflow: hidden;
-        box-shadow: 0 3px 12px rgba(23, 46, 41, 0.025);
+        box-shadow: 0 3px 12px var(--color-shadow);
     }
 
     .previous-toggle {
@@ -296,7 +299,7 @@
     }
 
     .previous-toggle:hover {
-        background: #F8FAF9;
+        background: var(--color-surface-alt);
     }
 
     .previous-info {
@@ -304,14 +307,14 @@
     }
 
     .previous-month {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 14px;
         font-weight: 700;
         margin-bottom: 7px;
     }
 
     .previous-period {
-        color: #82918B;
+        color: var(--color-muted);
         font-size: 11px;
     }
 
@@ -321,7 +324,7 @@
     }
 
     .previous-amount {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 14px;
         font-weight: 700;
         margin-bottom: 6px;
@@ -329,13 +332,13 @@
     }
 
     .previous-status {
-        color: #82918B;
+        color: var(--color-muted);
         font-size: 10px;
     }
 
     .previous-arrow {
         display: inline-block;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 17px;
         margin-left: 5px;
         transition: transform 0.2s;
@@ -362,10 +365,10 @@
         width: 100%;
         min-height: 42px;
         padding: 10px 14px;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border: none;
         border-radius: 10px;
-        color: #176454;
+        color: var(--color-primary);
         font-family: inherit;
         font-size: 12px;
         font-weight: 700;
@@ -378,20 +381,20 @@
     }
 
     .previous-download:hover {
-        background: #D5E8DC;
+        background: var(--color-border);
     }
 
     /* Empty state */
 
     .empty-state {
         padding: clamp(35px, 5vw, 65px) 20px;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 18px;
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 14px;
         text-align: center;
-        box-shadow: 0 4px 16px rgba(23, 46, 41, 0.035);
+        box-shadow: 0 4px 16px var(--color-shadow);
     }
 
     /* Responsive layout */

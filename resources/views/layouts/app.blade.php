@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ auth()->check() ? auth()->user()->theme_preference : 'auto' }}">
 
 <head>
     <meta charset="UTF-8">
@@ -12,18 +12,64 @@
         :root {
             --sidebar-width: clamp(240px, 18vw, 300px);
 
+            /* Light Theme */
             --color-primary: #176454;
             --color-primary-dark: #124F43;
             --color-background: #F6F8F7;
             --color-surface: #FFFFFF;
+            --color-surface-alt: #E7F0EB;
             --color-text: #172E29;
             --color-muted: #71817C;
             --color-border: #E3EAE7;
+            --color-accent: #176454;
+            --color-shadow: rgba(23, 46, 41, 0.08);
 
             --page-padding-x: clamp(20px, 3vw, 55px);
             --page-padding-y: clamp(24px, 2.5vw, 44px);
 
             --font-size-base: clamp(14px, 0.2vw + 13px, 16px);
+
+            color-scheme: light;
+        }
+
+        /* Manual Dark Theme */
+        html[data-theme="dark"] {
+            --color-primary: #35DDB4;
+            --color-primary-dark: #20B994;
+            --color-background: #071513;
+            --color-surface: #102522;
+            --color-surface-alt: #17332E;
+            --color-text: #F0F7F4;
+            --color-muted: #A5BBB3;
+            --color-border: #28443D;
+            --color-accent: #42E5BD;
+            --color-shadow: rgba(0, 0, 0, 0.25);
+
+            color-scheme: dark;
+        }
+
+        /* Automatic Theme: Follow Browser/Device Preference */
+        @media (prefers-color-scheme: dark) {
+            html[data-theme="auto"] {
+                --color-primary: #35DDB4;
+                --color-primary-dark: #20B994;
+                --color-background: #071513;
+                --color-surface: #102522;
+                --color-surface-alt: #17332E;
+                --color-text: #F0F7F4;
+                --color-muted: #A5BBB3;
+                --color-border: #28443D;
+                --color-accent: #42E5BD;
+                --color-shadow: rgba(0, 0, 0, 0.25);
+
+                color-scheme: dark;
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            html[data-theme="auto"] {
+                color-scheme: light;
+            }
         }
 
         * {

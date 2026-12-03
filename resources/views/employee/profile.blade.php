@@ -1,4 +1,4 @@
-@extends('layouts.app')
+ @extends('layouts.app')
 
 @section('title', 'Your Profile | Tempo HR')
 
@@ -11,7 +11,7 @@
         width: 100%;
         min-width: 0;
         padding: clamp(22px, 2.5vw, 42px) clamp(18px, 3vw, 55px);
-        color: #172E29;
+        color: var(--color-text);
         font-family: 'Inter', Arial, sans-serif;
     }
 
@@ -23,7 +23,7 @@
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 700;
         letter-spacing: 1px;
@@ -34,12 +34,12 @@
         content: '';
         width: 7px;
         height: 7px;
-        background: #176454;
+        background: var(--color-primary);
         border-radius: 50%;
     }
 
     .page-title {
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(27px, 2.5vw, 38px);
         font-weight: 700;
         letter-spacing: -1px;
@@ -48,16 +48,16 @@
     }
 
     .page-subtitle {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: clamp(13px, 1vw, 15px);
         margin: 0;
     }
 
     .success-message {
-        background: #E7F0EB;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
         padding: 13px 16px;
-        border: 1px solid #D5E8DC;
+        border: 1px solid var(--color-border);
         border-radius: 11px;
         font-size: 13px;
         margin-bottom: 20px;
@@ -207,7 +207,7 @@
     }
 
     .section-heading h2 {
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(17px, 1.4vw, 20px);
         font-weight: 700;
         letter-spacing: -0.3px;
@@ -220,10 +220,10 @@
         justify-content: center;
         gap: 7px;
         padding: 9px 14px;
-        background: #E7F0EB;
-        border: 1px solid #D5E8DC;
+        background: var(--color-surface-alt);
+        border: 1px solid var(--color-border);
         border-radius: 9px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 12px;
         font-weight: 700;
         text-decoration: none;
@@ -233,17 +233,17 @@
     }
 
     .edit-link:hover {
-        background: #D5E8DC;
+        background: var(--color-border);
     }
 
     /* Information cards */
 
     .details-card {
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 16px;
         padding: 0 clamp(16px, 2vw, 24px);
-        box-shadow: 0 4px 16px rgba(23, 46, 41, 0.025);
+        box-shadow: 0 4px 16px var(--color-shadow);
     }
 
     .detail-row {
@@ -252,7 +252,7 @@
         align-items: center;
         gap: 15px;
         padding: 17px 0;
-        border-bottom: 1px solid #E7EDE9;
+        border-bottom: 1px solid var(--color-border);
     }
 
     .detail-row:last-child {
@@ -261,14 +261,14 @@
 
     .detail-label {
         display: block;
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 11px;
         font-weight: 600;
     }
 
     .detail-value {
         display: block;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 13px;
         font-weight: 600;
         overflow-wrap: anywhere;
@@ -285,7 +285,7 @@
     .employment-item {
         min-width: 0;
         padding: 17px 0;
-        border-bottom: 1px solid #E7EDE9;
+        border-bottom: 1px solid var(--color-border);
     }
 
     .employment-item:nth-last-child(-n+2) {
@@ -300,12 +300,12 @@
 
     .edit-form {
         display: none;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 16px;
         padding: clamp(18px, 2vw, 28px);
         margin-top: 14px;
-        box-shadow: 0 4px 16px rgba(23, 46, 41, 0.035);
+        box-shadow: 0 4px 16px var(--color-shadow);
     }
 
     .edit-form.active {
@@ -317,14 +317,14 @@
     }
 
     .form-heading h3 {
-        color: #172E29;
+        color: var(--color-text);
         font-size: 17px;
         font-weight: 700;
         margin: 0 0 5px;
     }
 
     .form-heading p {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 12px;
         margin: 0;
     }
@@ -342,7 +342,7 @@
 
     .form-group label {
         display: block;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 12px;
         font-weight: 600;
         margin-bottom: 8px;
@@ -352,28 +352,28 @@
         width: 100%;
         min-height: 43px;
         padding: 10px 12px;
-        background: #FFFFFF;
-        border: 1px solid #DFE7E2;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 9px;
         font-family: inherit;
         font-size: 13px;
-        color: #172E29;
+        color: var(--color-text);
         transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .form-group input:focus {
         outline: none;
-        border-color: #176454;
-        box-shadow: 0 0 0 3px rgba(23, 100, 84, 0.09);
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-shadow);
     }
 
     .form-group input[type="file"] {
         padding: 9px;
-        background: #F8FAF9;
+        background: var(--color-surface-alt);
     }
 
     .form-help {
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 11px;
         line-height: 1.5;
         margin: 7px 0 0;
@@ -405,23 +405,90 @@
     }
 
     .save-button {
-        background: #176454;
+        background: var(--color-primary);
         color: #FFFFFF;
-        border: 1px solid #176454;
+        border: 1px solid var(--color-primary);
     }
 
     .save-button:hover {
-        background: #124F43;
+        background: var(--color-primary-dark);
     }
 
     .cancel-button {
-        background: #FFFFFF;
-        color: #172E29;
-        border: 1px solid #DFE7E2;
+        background: var(--color-surface);
+        color: var(--color-text);
+        border: 1px solid var(--color-border);
     }
 
     .cancel-button:hover {
-        background: #F6F8F7;
+        background: var(--color-surface-alt);
+    }
+
+    /* Appearance preferences */
+
+    .appearance-card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 16px var(--color-shadow);
+    }
+
+    .appearance-card h3 {
+        color: var(--color-text);
+        font-size: 14px;
+        font-weight: 700;
+        margin: 0 0 7px;
+    }
+
+    .appearance-card p {
+        color: var(--color-muted);
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0 0 15px;
+    }
+
+    .appearance-form {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .appearance-form select {
+        flex: 1;
+        min-width: 0;
+        min-height: 42px;
+        padding: 9px 12px;
+        background: var(--color-surface);
+        color: var(--color-text);
+        border: 1px solid var(--color-border);
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 12px;
+    }
+
+    .appearance-form select:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
+
+    .appearance-save {
+        min-height: 42px;
+        padding: 10px 15px;
+        background: var(--color-primary);
+        color: #FFFFFF;
+        border: 1px solid var(--color-primary);
+        border-radius: 9px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .appearance-save:hover {
+        background: var(--color-primary-dark);
+        border-color: var(--color-primary-dark);
     }
 
     /* Help card */
@@ -429,25 +496,39 @@
     .profile-help {
         position: relative;
         overflow: hidden;
-        background: #E7F0EB;
-        border: 1px solid #D5E8DC;
+        background: var(--color-surface-alt);
+        border: 1px solid var(--color-border);
         border-radius: 15px;
         padding: 20px;
         margin-top: 22px;
     }
 
     .profile-help h3 {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 14px;
         font-weight: 700;
         margin: 0 0 7px;
     }
 
     .profile-help p {
-        color: #426B5D;
+        color: var(--color-muted);
         font-size: 12px;
         line-height: 1.6;
         margin: 0;
+    }
+
+    /* Dark identity card styling */
+
+    html[data-theme="dark"] .identity-card {
+        background: linear-gradient(135deg, #173A32 0%, #102522 100%);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        html[data-theme="auto"] .identity-card {
+            background: linear-gradient(135deg, #173A32 0%, #102522 100%);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+        }
     }
 
     /* Responsive layout */
@@ -548,7 +629,7 @@
         }
 
         .employment-item:nth-last-child(-n+2) {
-            border-bottom: 1px solid #E7EDE9;
+            border-bottom: 1px solid var(--color-border);
         }
 
         .employment-item:last-child {
@@ -984,6 +1065,55 @@
                     </div>
 
                 </div>
+
+            </section>
+
+            <!-- Appearance preferences -->
+
+            <div class="section-heading">
+                <h2>Appearance</h2>
+            </div>
+
+            <section class="appearance-card">
+
+                <h3>Choose your theme</h3>
+
+                <p>
+                    Select how you want Tempo to look. Your preference will be saved to your account.
+                </p>
+
+                <form
+                    class="appearance-form"
+                    method="POST"
+                    action="{{ route('appearance.update') }}"
+                >
+
+                    @csrf
+
+                    <select name="theme_preference" aria-label="Appearance preference">
+
+                        <option value="light"
+                            {{ (auth()->user()->theme_preference ?? 'auto') === 'light' ? 'selected' : '' }}>
+                            Light
+                        </option>
+
+                        <option value="dark"
+                            {{ (auth()->user()->theme_preference ?? 'auto') === 'dark' ? 'selected' : '' }}>
+                            Dark
+                        </option>
+
+                        <option value="auto"
+                            {{ (auth()->user()->theme_preference ?? 'auto') === 'auto' ? 'selected' : '' }}>
+                            Automatic
+                        </option>
+
+                    </select>
+
+                    <button type="submit" class="appearance-save">
+                        Save
+                    </button>
+
+                </form>
 
             </section>
 

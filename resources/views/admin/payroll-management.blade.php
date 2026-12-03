@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Payroll Management')
@@ -13,9 +14,9 @@
 
     body {
         margin: 0;
-        background: #F6F8F7;
+        background: var(--color-background);
         font-family: 'Inter', Arial, sans-serif;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .payroll-container {
@@ -39,7 +40,7 @@
         font-size: 11px;
         font-weight: 700;
         letter-spacing: .8px;
-        color: #176454;
+        color: var(--color-primary);
         margin-bottom: 7px;
     }
 
@@ -48,21 +49,21 @@
         font-size: clamp(27px, 2.3vw, 36px);
         font-weight: 650;
         line-height: 1.2;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .payroll-description {
         margin: 8px 0 0;
         font-size: 14px;
-        color: #687B74;
+        color: var(--color-muted);
     }
 
     .payroll-period-label {
         padding: 10px 14px;
-        border: 1px solid #E3EAE7;
+        border: 1px solid var(--color-border);
         border-radius: 10px;
-        background: #FFFFFF;
-        color: #687B74;
+        background: var(--color-surface);
+        color: var(--color-muted);
         font-size: 12px;
         font-weight: 500;
     }
@@ -78,22 +79,22 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 11px;
         font-family: inherit;
         font-size: 13px;
         font-weight: 600;
-        color: #172E29;
+        color: var(--color-text);
         cursor: pointer;
     }
 
     .month-selector:hover {
-        border-color: #176454;
+        border-color: var(--color-primary);
     }
 
     .month-selector span:last-child {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 17px;
     }
 
@@ -105,7 +106,7 @@
         margin-top: 20px;
         padding: 25px 28px;
         min-height: 155px;
-        background: #176454;
+        background: var(--color-primary);
         border-radius: 19px;
         display: flex;
         flex-direction: column;
@@ -130,7 +131,8 @@
         font-size: 12px;
         font-weight: 600;
         letter-spacing: .5px;
-        color: #C4DAD1;
+        color: var(--color-background);
+        opacity: .85;
     }
 
     .summary-amount {
@@ -139,7 +141,7 @@
         font-size: clamp(32px, 3.5vw, 43px);
         font-weight: 650;
         line-height: 1.15;
-        color: #FFFFFF;
+        color: var(--color-background);
         font-variant-numeric: tabular-nums;
     }
 
@@ -152,11 +154,12 @@
         margin-top: 18px;
         font-size: 12px;
         font-weight: 500;
-        color: #FFFFFF;
+        color: var(--color-background);
     }
 
     .summary-status {
-        color: #D4E7DF;
+        color: var(--color-background);
+        opacity: .85;
         font-weight: 400;
     }
 
@@ -186,14 +189,14 @@
         margin: 0;
         font-size: 18px;
         font-weight: 650;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .section-count {
         font-size: 11px;
         font-weight: 600;
-        color: #176454;
-        background: #E7F0EB;
+        color: var(--color-primary);
+        background: var(--color-surface-alt);
         padding: 6px 10px;
         border-radius: 20px;
         white-space: nowrap;
@@ -203,8 +206,8 @@
 
     .payroll-list {
         padding: 5px 13px;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 16px;
     }
 
@@ -214,7 +217,7 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 1px solid #E8EEEB;
+        border-bottom: 1px solid var(--color-border);
         border-radius: 9px;
         gap: 12px;
     }
@@ -224,7 +227,7 @@
     }
 
     .payroll-row.selected {
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border-bottom-color: transparent;
     }
 
@@ -243,27 +246,27 @@
         align-items: center;
         justify-content: center;
         border-radius: 50%;
-        background: #E7F0EB;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 700;
     }
 
     .selected .employee-avatar {
-        background: #176454;
-        color: #FFFFFF;
+        background: var(--color-primary);
+        color: var(--color-background);
     }
 
     .employee-name {
         font-size: 13px;
         font-weight: 650;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .employee-id {
         margin-top: 4px;
         font-size: 10px;
-        color: #687B74;
+        color: var(--color-muted);
     }
 
     .payroll-row-right {
@@ -274,7 +277,7 @@
     .employee-amount {
         font-size: 13px;
         font-weight: 650;
-        color: #172E29;
+        color: var(--color-text);
         font-variant-numeric: tabular-nums;
     }
 
@@ -283,19 +286,19 @@
         margin-top: 4px;
         font-size: 10px;
         font-weight: 600;
-        color: #176454;
+        color: var(--color-primary);
     }
 
     .employee-status.pending {
-        color: #A55F29;
+        color: #C58A4F;
     }
 
     /* Payroll details */
 
     .payroll-details {
         padding: 22px 23px;
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 16px;
     }
 
@@ -311,14 +314,14 @@
         margin: 0;
         font-size: 16px;
         font-weight: 650;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .details-period {
         font-size: 10px;
         font-weight: 600;
-        color: #176454;
-        background: #E7F0EB;
+        color: var(--color-primary);
+        background: var(--color-surface-alt);
         border-radius: 20px;
         padding: 6px 9px;
         white-space: nowrap;
@@ -331,11 +334,11 @@
         gap: 12px;
         margin-bottom: 15px;
         font-size: 12px;
-        color: #687B74;
+        color: var(--color-muted);
     }
 
     .detail-amount {
-        color: #172E29;
+        color: var(--color-text);
         font-weight: 600;
         white-space: nowrap;
         font-variant-numeric: tabular-nums;
@@ -344,7 +347,7 @@
     .total-divider {
         height: 1px;
         margin: 17px 0;
-        background: #DFE7E2;
+        background: var(--color-border);
     }
 
     .total-row {
@@ -354,11 +357,11 @@
         gap: 12px;
         font-size: 14px;
         font-weight: 650;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .total-amount {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 18px;
         font-variant-numeric: tabular-nums;
     }
@@ -384,24 +387,24 @@
     }
 
     .generate-button {
-        background: #FFFFFF;
-        border: 1px solid #DFE7E2;
-        color: #172E29;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        color: var(--color-text);
     }
 
     .process-button {
-        background: #176454;
-        border: 1px solid #176454;
-        color: #FFFFFF;
+        background: var(--color-primary);
+        border: 1px solid var(--color-primary);
+        color: var(--color-background);
     }
 
     .generate-button:hover {
-        background: #F6F8F7;
+        background: var(--color-surface-alt);
     }
 
     .process-button:hover {
-        background: #124F42;
-        border-color: #124F42;
+        background: var(--color-primary-dark);
+        border-color: var(--color-primary-dark);
     }
 
     /* Responsive layout */

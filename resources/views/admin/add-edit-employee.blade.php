@@ -1,4 +1,4 @@
-@extends('layouts.app')
+ @extends('layouts.app')
 
 @section('title', 'Add / Edit Employee')
 
@@ -18,24 +18,25 @@
         margin: 0;
         padding: 18px 24px 30px;
         font-family: 'Inter', Arial, sans-serif;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .eyebrow {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 600;
         letter-spacing: .3px;
     }
 
     .employee-editor h1 {
+        color: var(--color-text);
         font-size: 28px;
         margin: 8px 0;
         font-weight: 600;
     }
 
     .subtitle {
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 13px;
         margin-bottom: 22px;
     }
@@ -43,7 +44,7 @@
     .mode-switch,
     .pay-switch {
         display: flex;
-        background: #E7F0EB;
+        background: var(--color-surface-alt);
         border-radius: 11px;
         padding: 2px;
         margin-bottom: 24px;
@@ -58,21 +59,21 @@
         padding: 10px;
         font-size: 14px;
         font-weight: 600;
-        color: #687B74;
+        color: var(--color-muted);
         cursor: pointer;
     }
 
     .mode-switch button.active,
     .pay-switch button.active {
-        background: #176454;
-        color: white;
+        background: var(--color-primary);
+        color: #FFFFFF;
     }
 
     .mode-switch button:first-child.active,
     .pay-switch button:first-child.active {
-        background: white;
-        color: #172E29;
-        border-color: #DFE7E2;
+        background: var(--color-surface);
+        color: var(--color-text);
+        border-color: var(--color-border);
     }
 
     .form-section {
@@ -80,6 +81,7 @@
     }
 
     .form-section h2 {
+        color: var(--color-text);
         font-size: 17px;
         margin: 0 0 16px;
         font-weight: 600;
@@ -103,7 +105,7 @@
     }
 
     .field label {
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 11px;
         font-weight: 500;
     }
@@ -113,10 +115,10 @@
         width: 100%;
         height: 49px;
         padding: 0 12px;
-        border: 1px solid #DFE7E2;
+        border: 1px solid var(--color-border);
         border-radius: 10px;
-        background: white;
-        color: #172E29;
+        background: var(--color-surface);
+        color: var(--color-text);
         font-family: inherit;
         font-size: 13px;
         outline: none;
@@ -124,8 +126,17 @@
 
     .field input:focus,
     .field select:focus {
-        border-color: #176454;
-        box-shadow: 0 0 0 2px rgba(23, 100, 84, .1);
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 2px var(--color-shadow);
+    }
+
+    .field input::placeholder {
+        color: var(--color-muted);
+    }
+
+    .field select option {
+        background: var(--color-surface);
+        color: var(--color-text);
     }
 
     .save-button {
@@ -133,15 +144,15 @@
         height: 49px;
         border: none;
         border-radius: 12px;
-        background: #176454;
-        color: white;
+        background: var(--color-primary);
+        color: #FFFFFF;
         font-size: 14px;
         font-weight: 600;
         cursor: pointer;
     }
 
     .save-button:hover {
-        background: #124F43;
+        background: var(--color-primary-dark);
     }
 
     .button-group {
@@ -155,15 +166,15 @@
         height: 49px;
         border: 1px solid #E5C7C7;
         border-radius: 12px;
-        background: #FFFFFF;
-        color: #A33D3D;
+        background: var(--color-surface);
+        color: #C65B5B;
         font-size: 14px;
         font-weight: 600;
         cursor: pointer;
     }
 
     .delete-button:hover {
-        background: #FFF4F4;
+        background: #FFF0F0;
     }
 
     /* Phone layout */
@@ -235,9 +246,10 @@
 
         .employee-form-content {
             max-width: 1050px;
-            background: #FFFFFF;
+            background: var(--color-surface);
             padding: 30px;
             border-radius: 16px;
+            border: 1px solid var(--color-border);
         }
 
         .form-grid {
@@ -295,19 +307,19 @@
             @csrf
 
             @if(session('success'))
-                <p style="color: green;">
+                <p style="color: var(--color-primary);">
                     {{ session('success') }}
                 </p>
             @endif
 
             @if(session('temporaryPassword'))
-                <p style="color: green;">
+                <p style="color: var(--color-primary);">
                     Temporary Password: {{ session('temporaryPassword') }}
                 </p>
             @endif
 
             @if($errors->any())
-                <div style="color: red;">
+                <div style="color: #C65B5B;">
                     @foreach($errors->all() as $error)
                         <p>{{ $error }}</p>
                     @endforeach

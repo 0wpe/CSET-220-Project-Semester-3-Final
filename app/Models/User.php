@@ -25,6 +25,7 @@ class User extends Authenticatable
         'hire_date',
         'role',
         'profile_picture',
+        'theme_preference',
     ];
 
     protected $hidden = [

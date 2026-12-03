@@ -29,6 +29,7 @@ class AuthController extends Controller
         // Attempt to authenticate using the custom 'Users' table model
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            $request->session()->put('server_boot_id', app('server.boot_id'));
 
             return $this->authenticatedRedirect(Auth::user());
         }
@@ -47,6 +48,20 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/login');
+    }
+
+    // Update the user's appearance preference
+    public function updateAppearance(Request $request)
+    {
+        $validated = $request->validate([
+            'theme_preference' => ['required', 'in:light,dark,auto'],
+        ]);
+
+        $request->user()->update([
+            'theme_preference' => $validated['theme_preference'],
+        ]);
+
+        return back()->with('success', 'Appearance preference updated.');
     }
 
     // Helper method for role-based redirects

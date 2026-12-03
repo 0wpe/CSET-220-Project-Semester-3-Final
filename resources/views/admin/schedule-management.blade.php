@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Schedule Management')
@@ -12,9 +13,9 @@
 
     body {
         margin: 0;
-        background: #F6F8F7;
+        background: var(--color-background);
         font-family: 'Inter', Arial, sans-serif;
-        color: #172E29;
+        color: var(--color-text);
     }
 
     .schedule-page {
@@ -36,7 +37,7 @@
 
     .eyebrow {
         margin-bottom: 8px;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 700;
         letter-spacing: .8px;
@@ -44,7 +45,7 @@
 
     .page-title {
         margin: 0;
-        color: #172E29;
+        color: var(--color-text);
         font-size: clamp(27px, 2.3vw, 36px);
         font-weight: 650;
         line-height: 1.2;
@@ -52,7 +53,7 @@
 
     .page-subtitle {
         margin: 8px 0 0;
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 13px;
     }
 
@@ -67,10 +68,10 @@
     .new-schedule-btn {
         min-height: 42px;
         padding: 10px 17px;
-        border: 1px solid #DFE7E2;
+        border: 1px solid var(--color-border);
         border-radius: 9px;
-        background: #FFFFFF;
-        color: #176454;
+        background: var(--color-surface);
+        color: var(--color-primary);
         font-family: inherit;
         font-size: 12px;
         font-weight: 650;
@@ -79,8 +80,8 @@
     }
 
     .new-schedule-btn:hover {
-        border-color: #176454;
-        background: #E7F0EB;
+        border-color: var(--color-primary);
+        background: var(--color-surface-alt);
     }
 
     .draft-status {
@@ -88,10 +89,10 @@
         align-items: center;
         gap: 7px;
         padding: 8px 13px;
-        border: 1px solid #DCE9E1;
+        border: 1px solid var(--color-border);
         border-radius: 20px;
-        background: #E7F0EB;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 650;
     }
@@ -108,16 +109,16 @@
     }
 
     .alert-success {
-        background: #E7F0EB;
-        border-left: 4px solid #176454;
-        color: #176454;
+        background: var(--color-surface-alt);
+        border-left: 4px solid var(--color-primary);
+        color: var(--color-primary);
     }
 
     .alert-error,
     .alert-validation {
-        background: #FCE8E8;
+        background: rgba(180, 35, 24, .12);
         border-left: 4px solid #B42318;
-        color: #B42318;
+        color: #E06A62;
     }
 
     /* Calendar */
@@ -125,10 +126,10 @@
     .calendar-card {
         margin-bottom: 30px;
         padding: clamp(17px, 2vw, 27px);
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 17px;
-        box-shadow: 0 3px 12px rgba(23, 46, 41, .035);
+        box-shadow: 0 3px 12px var(--color-shadow);
     }
 
     .calendar-header {
@@ -141,7 +142,7 @@
 
     .calendar-header h2 {
         margin: 0;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 18px;
         font-weight: 650;
         text-align: center;
@@ -154,18 +155,18 @@
         width: 39px;
         height: 37px;
         flex-shrink: 0;
-        border: 1px solid #E3EAE7;
+        border: 1px solid var(--color-border);
         border-radius: 9px;
-        background: #F6F8F7;
-        color: #176454;
+        background: var(--color-background);
+        color: var(--color-primary);
         font-size: 23px;
         text-decoration: none;
         transition: .2s ease;
     }
 
     .month-btn:hover {
-        background: #E7F0EB;
-        border-color: #C9DCD1;
+        background: var(--color-surface-alt);
+        border-color: var(--color-primary);
     }
 
     .calendar-grid {
@@ -176,7 +177,7 @@
 
     .weekday {
         padding-bottom: 9px;
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 11px;
         font-weight: 700;
         text-align: center;
@@ -192,8 +193,8 @@
         min-height: 62px;
         border: 1px solid transparent;
         border-radius: 10px;
-        background: #E7F0EB;
-        color: #172E29;
+        background: var(--color-surface-alt);
+        color: var(--color-text);
         font-size: 13px;
         font-weight: 650;
         text-decoration: none;
@@ -201,29 +202,29 @@
     }
 
     .calendar-day small {
-        color: #176454;
+        color: var(--color-primary);
         font-size: 9px;
         font-weight: 550;
     }
 
     .calendar-day.off {
-        background: #F6F8F7;
-        color: #687B74;
+        background: var(--color-background);
+        color: var(--color-muted);
     }
 
     .calendar-day.off small {
-        color: #71817C;
+        color: var(--color-muted);
     }
 
     .calendar-day.selected {
-        border-color: #176454;
-        background: #176454;
-        color: #FFFFFF;
-        box-shadow: 0 3px 8px rgba(23, 100, 84, .18);
+        border-color: var(--color-primary);
+        background: var(--color-primary);
+        color: var(--color-background);
+        box-shadow: 0 3px 8px var(--color-shadow);
     }
 
     .calendar-day.selected small {
-        color: #FFFFFF;
+        color: var(--color-background);
     }
 
     .calendar-day.empty {
@@ -233,13 +234,13 @@
     }
 
     .calendar-day:not(.empty):hover {
-        border-color: #176454;
+        border-color: var(--color-primary);
         transform: translateY(-1px);
     }
 
     .calendar-note {
         margin: 17px 0 0;
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 11px;
     }
 
@@ -256,14 +257,14 @@
 
     .selected-day-heading h2 {
         margin: 0 0 5px;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 19px;
         font-weight: 650;
     }
 
     .selected-day-heading p {
         margin: 0;
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 12px;
     }
 
@@ -272,10 +273,10 @@
     .shift-card {
         margin-bottom: 15px;
         padding: clamp(17px, 2vw, 25px);
-        background: #FFFFFF;
-        border: 1px solid #E3EAE7;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 15px;
-        box-shadow: 0 2px 8px rgba(23, 46, 41, .025);
+        box-shadow: 0 2px 8px var(--color-shadow);
     }
 
     .shift-card-header {
@@ -285,18 +286,18 @@
         gap: 12px;
         margin-bottom: 20px;
         padding-bottom: 15px;
-        border-bottom: 1px solid #E9EFEC;
+        border-bottom: 1px solid var(--color-border);
     }
 
     .shift-card-header h3 {
         margin: 0;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 15px;
         font-weight: 650;
     }
 
     .employee-count {
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 11px;
         white-space: nowrap;
     }
@@ -315,7 +316,7 @@
     .field-group label {
         display: block;
         margin-bottom: 7px;
-        color: #687B74;
+        color: var(--color-muted);
         font-size: 11px;
         font-weight: 600;
     }
@@ -326,10 +327,10 @@
         min-width: 0;
         height: 42px;
         padding: 0 11px;
-        border: 1px solid #DFE7E2;
+        border: 1px solid var(--color-border);
         border-radius: 8px;
-        background: #FFFFFF;
-        color: #172E29;
+        background: var(--color-surface);
+        color: var(--color-text);
         font-family: inherit;
         font-size: 13px;
     }
@@ -337,8 +338,8 @@
     .field-group input:focus,
     .field-group select:focus {
         outline: none;
-        border-color: #176454;
-        box-shadow: 0 0 0 3px rgba(23, 100, 84, .08);
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px var(--color-shadow);
     }
 
     /* Employee assignments */
@@ -355,10 +356,10 @@
         align-items: center;
         gap: 10px;
         padding: 7px 11px;
-        border: 1px solid #DCE9E1;
+        border: 1px solid var(--color-border);
         border-radius: 20px;
-        background: #E7F0EB;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
         font-size: 11px;
         font-weight: 600;
     }
@@ -373,13 +374,13 @@
         border: none;
         border-radius: 50%;
         background: transparent;
-        color: #176454;
+        color: var(--color-primary);
         font-size: 16px;
         cursor: pointer;
     }
 
     .assignment-tag button:hover {
-        background: rgba(23, 100, 84, .12);
+        background: var(--color-border);
     }
 
     .assignment-tag form {
@@ -399,7 +400,7 @@
         padding: 9px 4px;
         border: none;
         background: transparent;
-        color: #176454;
+        color: var(--color-primary);
         font-family: inherit;
         font-size: 12px;
         font-weight: 650;
@@ -408,17 +409,17 @@
     }
 
     .text-btn:hover {
-        color: #124F43;
+        color: var(--color-primary-dark);
         text-decoration: underline;
     }
 
     .text-btn.remove {
-        color: #9B5550;
+        color: #C47B75;
         font-weight: 550;
     }
 
     .text-btn.remove:hover {
-        color: #B42318;
+        color: #E06A62;
     }
 
     /* Empty states */
@@ -426,10 +427,10 @@
     .empty-state {
         margin-bottom: 16px;
         padding: 35px 20px;
-        border: 1px dashed #C9D8D0;
+        border: 1px dashed var(--color-border);
         border-radius: 14px;
-        background: #FFFFFF;
-        color: #687B74;
+        background: var(--color-surface);
+        color: var(--color-muted);
         font-size: 12px;
         text-align: center;
     }
@@ -437,7 +438,7 @@
     .empty-state strong {
         display: block;
         margin-bottom: 7px;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 14px;
         font-weight: 650;
     }
@@ -463,32 +464,32 @@
 
     .save-btn {
         flex: 1;
-        border: 1px solid #D8E3DD;
-        background: #FFFFFF;
-        color: #176454;
+        border: 1px solid var(--color-border);
+        background: var(--color-surface);
+        color: var(--color-primary);
     }
 
     .save-btn:hover {
-        border-color: #176454;
-        background: #E7F0EB;
+        border-color: var(--color-primary);
+        background: var(--color-surface-alt);
     }
 
     .publish-btn {
         flex: 1.6;
-        border: 1px solid #176454;
-        background: #176454;
-        color: #FFFFFF;
+        border: 1px solid var(--color-primary);
+        background: var(--color-primary);
+        color: var(--color-background);
     }
 
     .publish-btn:hover {
-        background: #124F43;
+        background: var(--color-primary-dark);
     }
 
     /* Schedule history */
 
     .section-heading {
         margin: 34px 0 16px;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 19px;
         font-weight: 650;
     }
@@ -500,14 +501,14 @@
         gap: 15px;
         margin-bottom: 11px;
         padding: 19px 21px;
-        border: 1px solid #E3EAE7;
+        border: 1px solid var(--color-border);
         border-radius: 13px;
-        background: #FFFFFF;
+        background: var(--color-surface);
         transition: border-color .2s ease;
     }
 
     .history-card:hover {
-        border-color: #C9DCD1;
+        border-color: var(--color-primary);
     }
 
     .history-info {
@@ -516,14 +517,14 @@
 
     .history-info h3 {
         margin: 0 0 5px;
-        color: #172E29;
+        color: var(--color-text);
         font-size: 14px;
         font-weight: 650;
     }
 
     .history-info p {
         margin: 0;
-        color: #71817C;
+        color: var(--color-muted);
         font-size: 11px;
     }
 
@@ -542,19 +543,19 @@
     }
 
     .history-status.draft {
-        background: #FFF3D6;
-        color: #956B13;
+        background: rgba(197, 138, 79, .16);
+        color: #C58A4F;
     }
 
     .history-status.published {
-        background: #E7F0EB;
-        color: #176454;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
     }
 
     .view-schedule-btn {
         border: none;
         background: transparent;
-        color: #176454;
+        color: var(--color-primary);
         font-family: inherit;
         font-size: 11px;
         font-weight: 650;
