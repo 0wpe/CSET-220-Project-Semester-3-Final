@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payroll extends Model
 {
-    protected $table = 'Payroll';
+    protected $table = 'payroll';
+
     protected $primaryKey = 'payroll_id';
+
     public $timestamps = false;
 
     protected $fillable = [

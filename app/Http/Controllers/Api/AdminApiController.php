@@ -4,18 +4,17 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
+use App\Models\Attendance;
 use App\Models\Department;
 use App\Models\Employee;
-use App\Models\User;
-use App\Models\Attendance;
 use App\Models\Payroll;
 use App\Models\Schedule;
 use App\Models\Shift;
 use App\Models\ShiftAssignment;
-use App\Models\LeaveRequest;
+use App\Models\User;
+use App\Services\PayrollService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -151,7 +150,7 @@ class AdminApiController extends Controller
                 $userUpdates['last_name'] = $validatedData['last_name'];
             }
 
-            if (!empty($validatedData['password'])) {
+            if (! empty($validatedData['password'])) {
                 $userUpdates['password'] = Hash::make($validatedData['password']);
             }
 
@@ -219,7 +218,7 @@ class AdminApiController extends Controller
             $userUpdates['location'] = $validated['location'];
         }
 
-        if (!empty($validated['password'])) {
+        if (! empty($validated['password'])) {
             $userUpdates['password'] = Hash::make($validated['password']);
         }
 
@@ -236,7 +235,7 @@ class AdminApiController extends Controller
             $userUpdates['profile_picture'] = null;
         }
 
-        if (!empty($userUpdates)) {
+        if (! empty($userUpdates)) {
             DB::transaction(function () use ($user, $userUpdates) {
                 $user->update($userUpdates);
             });
@@ -318,11 +317,11 @@ class AdminApiController extends Controller
         $query = Attendance::with(['employee.user', 'assignment.shift'])
             ->orderByDesc('clock_in');
 
-        if (!empty($validated['employee_id'])) {
+        if (! empty($validated['employee_id'])) {
             $query->where('employee_id', $validated['employee_id']);
         }
 
-        if (!empty($validated['date'])) {
+        if (! empty($validated['date'])) {
             $query->whereDate('clock_in', $validated['date']);
         }
 
@@ -344,12 +343,12 @@ class AdminApiController extends Controller
         $query = Payroll::with(['employee.user', 'employee.department'])
             ->orderByDesc('payroll_month');
 
-        if (!empty($validated['employee_id'])) {
+        if (! empty($validated['employee_id'])) {
             $query->where('employee_id', $validated['employee_id']);
         }
 
-        if (!empty($validated['month'])) {
-            $monthDate = Carbon::createFromFormat('Y-m-d', $validated['month'] . '-01');
+        if (! empty($validated['month'])) {
+            $monthDate = Carbon::createFromFormat('Y-m-d', $validated['month'].'-01');
             $query->whereYear('payroll_month', $monthDate->year)
                 ->whereMonth('payroll_month', $monthDate->month);
         }
@@ -362,7 +361,7 @@ class AdminApiController extends Controller
     /**
      * View a single payroll record by payroll_id.
      */
-    public function showPayroll(Int $id): JsonResponse
+    public function showPayroll(int $id): JsonResponse
     {
         $payroll = Payroll::with(['employee.user', 'employee.department'])
             ->findOrFail($id);
@@ -384,7 +383,7 @@ class AdminApiController extends Controller
 
         $month = $validated['month'] ?? now()->format('Y-m');
 
-        $monthDate = Carbon::createFromFormat('Y-m-d', $month . '-01');
+        $monthDate = Carbon::createFromFormat('Y-m-d', $month.'-01');
 
         $selectedDate = $validated['date'] ?? $monthDate->format('Y-m-01');
 
@@ -451,7 +450,7 @@ class AdminApiController extends Controller
 
         $scheduleMonth = Carbon::createFromFormat(
             'Y-m-d',
-            $validated['schedule_month'] . '-01'
+            $validated['schedule_month'].'-01'
         )->toDateString();
 
         $existingSchedule = Schedule::where('schedule_month', $scheduleMonth)->first();
@@ -477,7 +476,7 @@ class AdminApiController extends Controller
     /**
      * Create a shift under a Draft schedule.
      */
-    public function storeShift(Request $request, Int $scheduleId): JsonResponse
+    public function storeShift(Request $request, int $scheduleId): JsonResponse
     {
         $schedule = Schedule::findOrFail($scheduleId);
 
@@ -518,7 +517,7 @@ class AdminApiController extends Controller
     /**
      * View a single shift by shift_id along with its schedule and assigned employees.
      */
-    public function showShift(Int $id): JsonResponse
+    public function showShift(int $id): JsonResponse
     {
         $shift = Shift::with(['schedule', 'assignments.employee.user'])
             ->findOrFail($id);
@@ -531,7 +530,7 @@ class AdminApiController extends Controller
     /**
      * Update an existing shift on a Draft schedule using only provided fields.
      */
-    public function updateShift(Request $request, Int $shiftId): JsonResponse
+    public function updateShift(Request $request, int $shiftId): JsonResponse
     {
         $shift = Shift::with('schedule')->findOrFail($shiftId);
 
@@ -544,7 +543,7 @@ class AdminApiController extends Controller
             'break_minutes' => 'sometimes|required|integer|min:0',
         ]);
 
-        $shiftDate = $validated['shift_date'] ?? \Carbon\Carbon::parse($shift->shift_date)->format('Y-m-d');
+        $shiftDate = $validated['shift_date'] ?? Carbon::parse($shift->shift_date)->format('Y-m-d');
         $startTime = $validated['start_time'] ?? substr((string) $shift->start_time, 0, 5);
         $endTime = $validated['end_time'] ?? substr((string) $shift->end_time, 0, 5);
         $breakMinutes = $validated['break_minutes'] ?? $shift->break_minutes;
@@ -724,5 +723,60 @@ class AdminApiController extends Controller
             422,
             'The shift date must be within the schedule month.'
         );
+    }
+
+    /**
+     * Create payslips for all employees in a specific month.
+     */
+    public function createMonthlyPayslips(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'month' => 'required|date_format:Y-m',
+        ]);
+
+        $month = Carbon::createFromFormat('Y-m', $validated['month']);
+
+        $payrollService = new PayrollService;
+        $results = $payrollService->processMonthlyPayroll($month);
+
+        return response()->json([
+            'message' => 'Monthly payslips created successfully.',
+            'results' => $results,
+        ]);
+    }
+
+    /**
+     * Mark a specific payroll as processed.
+     */
+    public function processPayroll(Request $request, int $id): JsonResponse
+    {
+        $payroll = Payroll::with(['employee.user', 'employee.department'])->findOrFail($id);
+
+        $payrollService = new PayrollService;
+        $payrollService->markAsProcessed($payroll);
+
+        return response()->json([
+            'message' => 'Payroll marked as processed.',
+            'payroll' => $payroll->fresh(),
+        ]);
+    }
+
+    /**
+     * Get payroll summary for a specific month.
+     */
+    public function payrollSummary(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'month' => 'required|date_format:Y-m|regex:/^\d{4}-\d{2}$/',
+        ]);
+
+        $month = Carbon::createFromFormat('Y-m', $validated['month']);
+
+        $payrollService = new PayrollService;
+        $summary = $payrollService->getPayrollSummary($month);
+
+        return response()->json([
+            'summary' => $summary,
+        ]);
     }
 }
