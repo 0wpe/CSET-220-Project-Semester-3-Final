@@ -1,10 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\AdminApiController;
+use App\Http\Controllers\Api\AuthApiController;
+use App\Http\Controllers\Api\LeaveRequestApiController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\AuthApiController;
-use App\Http\Controllers\Api\AdminApiController;
-use App\Http\Controllers\Api\LeaveRequestApiController;
 
 Route::post('/login', [AuthApiController::class, 'login']);
 
@@ -44,6 +44,9 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/attendance', [AdminApiController::class, 'attendance']);
             Route::get('/payroll', [AdminApiController::class, 'payroll']);
             Route::get('/payroll/{id}', [AdminApiController::class, 'showPayroll']);
+            Route::post('/payroll/create-monthly', [AdminApiController::class, 'createMonthlyPayslips']);
+            Route::patch('/payroll/{id}/process', [AdminApiController::class, 'processPayroll']);
+            Route::get('/payroll-summary', [AdminApiController::class, 'payrollSummary']);
 
             // Schedule Management
             Route::get('/schedule-management', [AdminApiController::class, 'scheduleManagement']);
