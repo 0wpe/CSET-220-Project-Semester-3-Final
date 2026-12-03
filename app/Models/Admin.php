@@ -20,7 +20,7 @@ class Admin extends Model
     // Inverse relationship: An admin belongs to a user
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id', 'id');
+        return $this->belongsTo(User::class, 'user_id', 'user_id');
     }
 
     // Relationship to schedules created by this admin

@@ -16,35 +16,13 @@ use Illuminate\Validation\Rule;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
-use App\Models\Attendance;
-use App\Models\LeaveRequest;
 
 class AdminController extends Controller
 {
-   public function dashboard()
-{
-    $employees = Employee::with(['user', 'department'])->get();
-
-    $employeeCount = Employee::count();
-
-    $onClockCount = Attendance::whereNull('clock_out')
-        ->distinct()
-        ->count('employee_id');
-
-    $onLeaveCount = LeaveRequest::where('status', 'Approved')
-        ->whereDate('start_date', '<=', now()->toDateString())
-        ->whereDate('end_date', '>=', now()->toDateString())
-        ->distinct()
-        ->count('employee_id');
-
-    return view('admin.dashboard', compact(
-        'employees',
-        'employeeCount',
-        'onClockCount',
-        'onLeaveCount'
-    ));
-}
-
+    public function dashboard()
+    {
+        return view('admin.dashboard');
+    }
 
     public function employees()
     {

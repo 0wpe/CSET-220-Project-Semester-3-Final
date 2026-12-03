@@ -353,152 +353,127 @@
         border-color: var(--color-primary-dark);
     }
 
-    /* Employee list scrolling */
+    /* Responsive layout */
 
-.employee-list {
-    height: 300px;
-    max-height: 300px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 6px;
-    box-sizing: border-box;
-}
+    @media (max-width: 900px) {
+        .dashboard-content-grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 28px;
+        }
 
-.employee-list::-webkit-scrollbar {
-    width: 6px;
-}
-
-.employee-list::-webkit-scrollbar-thumb {
-    background: #cbd8d2;
-    border-radius: 10px;
-}
-
-.employee-list::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-/* Responsive layout */
-
-@media (max-width: 900px) {
-    .dashboard-content-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 28px;
+        .dashboard-date {
+            display: none;
+        }
     }
 
-    .dashboard-date {
-        display: none;
-    }
-}
+    @media (max-width: 600px) {
+        .dashboard-container {
+            padding: 22px 17px 30px;
+        }
 
-@media (max-width: 600px) {
-    .dashboard-container {
-        padding: 22px 17px 30px;
-    }
+        .dashboard-title {
+            font-size: 27px;
+        }
 
-    .dashboard-title {
-        font-size: 27px;
-    }
+        .dashboard-description {
+            font-size: 12px;
+        }
 
-    .dashboard-description {
-        font-size: 12px;
-    }
+        .stats-grid {
+            gap: 9px;
+            margin-top: 25px;
+        }
 
-    .stats-grid {
-        gap: 9px;
-        margin-top: 25px;
-    }
+        .stat-card {
+            min-height: 100px;
+            padding: 12px;
+            border-radius: 13px;
+        }
 
-    .stat-card {
-        min-height: 100px;
-        padding: 12px;
-        border-radius: 13px;
-    }
+        .stat-label {
+            font-size: 10px;
+        }
 
-    .stat-label {
-        font-size: 10px;
-    }
+        .stat-icon {
+            display: none;
+        }
 
-    .stat-icon {
-        display: none;
-    }
+        .stat-number {
+            font-size: 27px;
+            margin-top: 13px;
+        }
 
-    .stat-number {
-        font-size: 27px;
-        margin-top: 13px;
-    }
+        .dashboard-content-grid {
+            margin-top: 26px;
+            gap: 25px;
+        }
 
-    .dashboard-content-grid {
-        margin-top: 26px;
-        gap: 25px;
-    }
+        .section-heading h2 {
+            font-size: 16px;
+        }
 
-    .section-heading h2 {
-        font-size: 16px;
-    }
+        .employee-card {
+            padding: 12px;
+        }
 
-    .employee-card {
-        padding: 12px;
-    }
+        .employee-row {
+            min-height: 65px;
+            gap: 8px;
+        }
 
-    .employee-row {
-        min-height: 65px;
-        gap: 8px;
-    }
+        .employee-avatar {
+            width: 34px;
+            height: 34px;
+            font-size: 11px;
+        }
 
-    .employee-avatar {
-        width: 34px;
-        height: 34px;
-        font-size: 11px;
-    }
+        .employee-name {
+            font-size: 12px;
+        }
 
-    .employee-name {
-        font-size: 12px;
-    }
+        .employee-details {
+            font-size: 10px;
+        }
 
-    .employee-details {
-        font-size: 10px;
-    }
+        .view-link {
+            font-size: 11px;
+        }
 
-    .view-link {
-        font-size: 11px;
-    }
-
-    .leave-card {
-        padding: 15px;
-    }
-}
-
-@media (max-width: 360px) {
-    .dashboard-container {
-        padding-left: 13px;
-        padding-right: 13px;
+        .leave-card {
+            padding: 15px;
+        }
     }
 
-    .stats-grid {
-        gap: 7px;
-    }
+    @media (max-width: 360px) {
+        .dashboard-container {
+            padding-left: 13px;
+            padding-right: 13px;
+        }
 
-    .stat-card {
-        padding: 10px;
-    }
+        .stats-grid {
+            gap: 7px;
+        }
 
-    .stat-label {
-        font-size: 9px;
-    }
+        .stat-card {
+            padding: 10px;
+        }
 
-    .stat-number {
-        font-size: 24px;
-    }
+        .stat-label {
+            font-size: 9px;
+        }
 
-    .employee-info {
-        gap: 8px;
-    }
+        .stat-number {
+            font-size: 24px;
+        }
 
-    .employee-details {
-        font-size: 9px;
+        .employee-info {
+            gap: 8px;
+        }
+
+        .employee-details {
+            font-size: 9px;
+        }
     }
-}
-    
 </style>
 
 <main class="dashboard-container">
@@ -529,7 +504,7 @@
                 <span class="stat-icon">♙</span>
             </div>
 
-            <span class="stat-number">{{ $employeeCount }}</span>
+            <span class="stat-number">5</span>
         </div>
 
         <div class="stat-card">
@@ -538,7 +513,7 @@
                 <span class="stat-icon">◷</span>
             </div>
 
-            <span class="stat-number">{{ $onClockCount }}</span>
+            <span class="stat-number">4</span>
         </div>
 
         <div class="stat-card">
@@ -547,68 +522,109 @@
                 <span class="stat-icon">▣</span>
             </div>
 
-            <span class="stat-number">{{ $onLeaveCount }}</span>
+            <span class="stat-number">1</span>
         </div>
 
     </section>
 
     <div class="dashboard-content-grid">
 
-       <!-- Employee profiles -->
+        <!-- Employee profiles -->
 
-<section class="dashboard-column">
+        <section class="dashboard-column">
 
-    <div class="section-heading">
-        <h2>Employee profiles</h2>
-        <span class="section-count">{{ $employees->count() }} total</span>
-    </div>
+            <div class="section-heading">
+                <h2>Employee profiles</h2>
+                <span class="section-count">5 total</span>
+            </div>
 
-    <div class="employee-card">
+            <div class="employee-card">
 
-        <input
-            type="text"
-            class="employee-search"
-            id="employeeSearch"
-            placeholder="Search name or department"
-            aria-label="Search employees"
-        >
-
-        <div class="employee-list" id="employeeList">
-
-            @foreach($employees as $employee)
+                <input
+                    type="text"
+                    class="employee-search"
+                    placeholder="Search name or department"
+                    aria-label="Search employees"
+                >
 
                 <div class="employee-row">
-
                     <div class="employee-info">
-
-                        <div class="employee-avatar">
-                            {{ strtoupper(substr($employee->user->first_name, 0, 1) . substr($employee->user->last_name, 0, 1)) }}
-                        </div>
+                        <div class="employee-avatar">MT</div>
 
                         <div>
-                            <div class="employee-name">
-                                {{ $employee->user->first_name }} {{ $employee->user->last_name }}
-                            </div>
-
+                            <div class="employee-name">Maya Thompson</div>
                             <div class="employee-details">
-                                {{ $employee->designation }}
-                                · EMP-{{ str_pad($employee->employee_id, 3, '0', STR_PAD_LEFT) }}
+                                Product Designer · EMP-024
                             </div>
                         </div>
-
                     </div>
 
                     <a href="#" class="view-link">View →</a>
-
                 </div>
 
-            @endforeach
+                <div class="employee-row">
+                    <div class="employee-info">
+                        <div class="employee-avatar">LC</div>
 
-        </div>
+                        <div>
+                            <div class="employee-name">Leah Chen</div>
+                            <div class="employee-details">
+                                Engineer · EMP-018
+                            </div>
+                        </div>
+                    </div>
 
-    </div>
+                    <a href="#" class="view-link">View →</a>
+                </div>
 
-</section>
+                <div class="employee-row">
+                    <div class="employee-info">
+                        <div class="employee-avatar">NW</div>
+
+                        <div>
+                            <div class="employee-name">Noah Williams</div>
+                            <div class="employee-details">
+                                Marketing Lead · EMP-011
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="view-link">View →</a>
+                </div>
+
+                <div class="employee-row">
+                    <div class="employee-info">
+                        <div class="employee-avatar">SP</div>
+
+                        <div>
+                            <div class="employee-name">Sofia Patel</div>
+                            <div class="employee-details">
+                                People Partner · EMP-030
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="view-link">View →</a>
+                </div>
+
+                <div class="employee-row">
+                    <div class="employee-info">
+                        <div class="employee-avatar">AM</div>
+
+                        <div>
+                            <div class="employee-name">Alex Morgan</div>
+                            <div class="employee-details">
+                                Design Manager · EMP-006
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="view-link">View →</a>
+                </div>
+
+            </div>
+
+        </section>
 
         <!-- Leave requests -->
 

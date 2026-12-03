@@ -13,7 +13,6 @@ class Department extends Model
 
     protected $fillable = [
         'department_name',
-        'manager_id',
     ];
 
     public function employees(): HasMany
