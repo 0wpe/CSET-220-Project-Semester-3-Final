@@ -1,4 +1,5 @@
- @extends('layouts.app')
+
+@extends('layouts.app')
 
 @section('title', 'Admin Dashboard')
 
@@ -63,6 +64,32 @@
         border: 1px solid var(--color-border);
         border-radius: 10px;
         padding: 10px 14px;
+    }
+
+    /* Feedback messages */
+
+    .dashboard-alert {
+        margin-top: 22px;
+        padding: 13px 16px;
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+        background: var(--color-surface);
+        color: var(--color-text);
+    }
+
+    .dashboard-alert ul {
+        margin: 6px 0 0;
+        padding-left: 20px;
+    }
+
+    .dashboard-alert li + li {
+        margin-top: 3px;
+    }
+
+    .dashboard-alert.success {
+        border-color: var(--color-primary);
     }
 
     /* Statistics */
@@ -275,9 +302,27 @@
         display: flex;
         flex-direction: column;
         gap: 13px;
+        max-height: 520px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 6px;
+    }
+
+    .leave-list::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .leave-list::-webkit-scrollbar-thumb {
+        background: #cbd8d2;
+        border-radius: 10px;
+    }
+
+    .leave-list::-webkit-scrollbar-track {
+        background: transparent;
     }
 
     .leave-card {
+        flex-shrink: 0;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: 16px;
@@ -315,6 +360,14 @@
         color: var(--color-muted);
     }
 
+    .leave-reason {
+        margin-top: 8px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--color-text);
+        overflow-wrap: anywhere;
+    }
+
     .leave-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -322,7 +375,13 @@
         margin-top: 17px;
     }
 
+    .leave-actions form {
+        width: 100%;
+        margin: 0;
+    }
+
     .leave-button {
+        width: 100%;
         min-height: 39px;
         border-radius: 10px;
         font-family: inherit;
@@ -353,152 +412,160 @@
         border-color: var(--color-primary-dark);
     }
 
+    .empty-state {
+        padding: 24px 15px;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--color-muted);
+    }
+
     /* Employee list scrolling */
 
-.employee-list {
-    height: 300px;
-    max-height: 300px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 6px;
-    box-sizing: border-box;
-}
-
-.employee-list::-webkit-scrollbar {
-    width: 6px;
-}
-
-.employee-list::-webkit-scrollbar-thumb {
-    background: #cbd8d2;
-    border-radius: 10px;
-}
-
-.employee-list::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-/* Responsive layout */
-
-@media (max-width: 900px) {
-    .dashboard-content-grid {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 28px;
+    .employee-list {
+        height: 300px;
+        max-height: 300px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding-right: 6px;
+        box-sizing: border-box;
     }
 
-    .dashboard-date {
-        display: none;
-    }
-}
-
-@media (max-width: 600px) {
-    .dashboard-container {
-        padding: 22px 17px 30px;
+    .employee-list::-webkit-scrollbar {
+        width: 6px;
     }
 
-    .dashboard-title {
-        font-size: 27px;
+    .employee-list::-webkit-scrollbar-thumb {
+        background: #cbd8d2;
+        border-radius: 10px;
     }
 
-    .dashboard-description {
-        font-size: 12px;
+    .employee-list::-webkit-scrollbar-track {
+        background: transparent;
     }
 
-    .stats-grid {
-        gap: 9px;
-        margin-top: 25px;
+    /* Responsive layout */
+
+    @media (max-width: 900px) {
+        .dashboard-content-grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 28px;
+        }
+
+        .dashboard-date {
+            display: none;
+        }
     }
 
-    .stat-card {
-        min-height: 100px;
-        padding: 12px;
-        border-radius: 13px;
+    @media (max-width: 600px) {
+        .dashboard-container {
+            padding: 22px 17px 30px;
+        }
+
+        .dashboard-title {
+            font-size: 27px;
+        }
+
+        .dashboard-description {
+            font-size: 12px;
+        }
+
+        .stats-grid {
+            gap: 9px;
+            margin-top: 25px;
+        }
+
+        .stat-card {
+            min-height: 100px;
+            padding: 12px;
+            border-radius: 13px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+        }
+
+        .stat-icon {
+            display: none;
+        }
+
+        .stat-number {
+            font-size: 27px;
+            margin-top: 13px;
+        }
+
+        .dashboard-content-grid {
+            margin-top: 26px;
+            gap: 25px;
+        }
+
+        .section-heading h2 {
+            font-size: 16px;
+        }
+
+        .employee-card {
+            padding: 12px;
+        }
+
+        .employee-row {
+            min-height: 65px;
+            gap: 8px;
+        }
+
+        .employee-avatar {
+            width: 34px;
+            height: 34px;
+            font-size: 11px;
+        }
+
+        .employee-name {
+            font-size: 12px;
+        }
+
+        .employee-details {
+            font-size: 10px;
+        }
+
+        .view-link {
+            font-size: 11px;
+        }
+
+        .leave-card {
+            padding: 15px;
+        }
     }
 
-    .stat-label {
-        font-size: 10px;
+    @media (max-width: 360px) {
+        .dashboard-container {
+            padding-left: 13px;
+            padding-right: 13px;
+        }
+
+        .stats-grid {
+            gap: 7px;
+        }
+
+        .stat-card {
+            padding: 10px;
+        }
+
+        .stat-label {
+            font-size: 9px;
+        }
+
+        .stat-number {
+            font-size: 24px;
+        }
+
+        .employee-info {
+            gap: 8px;
+        }
+
+        .employee-details {
+            font-size: 9px;
+        }
     }
 
-    .stat-icon {
-        display: none;
-    }
-
-    .stat-number {
-        font-size: 27px;
-        margin-top: 13px;
-    }
-
-    .dashboard-content-grid {
-        margin-top: 26px;
-        gap: 25px;
-    }
-
-    .section-heading h2 {
-        font-size: 16px;
-    }
-
-    .employee-card {
-        padding: 12px;
-    }
-
-    .employee-row {
-        min-height: 65px;
-        gap: 8px;
-    }
-
-    .employee-avatar {
-        width: 34px;
-        height: 34px;
-        font-size: 11px;
-    }
-
-    .employee-name {
-        font-size: 12px;
-    }
-
-    .employee-details {
-        font-size: 10px;
-    }
-
-    .view-link {
-        font-size: 11px;
-    }
-
-    .leave-card {
-        padding: 15px;
-    }
-}
-
-@media (max-width: 360px) {
-    .dashboard-container {
-        padding-left: 13px;
-        padding-right: 13px;
-    }
-
-    .stats-grid {
-        gap: 7px;
-    }
-
-    .stat-card {
-        padding: 10px;
-    }
-
-    .stat-label {
-        font-size: 9px;
-    }
-
-    .stat-number {
-        font-size: 24px;
-    }
-
-    .employee-info {
-        gap: 8px;
-    }
-
-    .employee-details {
-        font-size: 9px;
-    }
-}
-    
 </style>
 
 <main class="dashboard-container">
@@ -518,6 +585,28 @@
             Team overview
         </div>
     </header>
+
+    {{-- Success message --}}
+
+    @if(session('success'))
+        <div class="dashboard-alert success" role="status">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- Validation and general error messages --}}
+
+    @if($errors->any())
+        <div class="dashboard-alert" role="alert">
+            <strong>Please check the following:</strong>
+
+            <ul>
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
     <!-- Statistics cards -->
 
@@ -554,61 +643,110 @@
 
     <div class="dashboard-content-grid">
 
-       <!-- Employee profiles -->
+        <!-- Employee profiles -->
 
-<section class="dashboard-column">
+        <section class="dashboard-column">
 
-    <div class="section-heading">
-        <h2>Employee profiles</h2>
-        <span class="section-count">{{ $employees->count() }} total</span>
-    </div>
+            <div class="section-heading">
+                <h2>Employee profiles</h2>
 
-    <div class="employee-card">
+                <span class="section-count">
+                    {{ $employeeCount }} total
+                </span>
+            </div>
 
-        <input
-            type="text"
-            class="employee-search"
-            id="employeeSearch"
-            placeholder="Search name or department"
-            aria-label="Search employees"
-        >
+            <div class="employee-card">
 
-        <div class="employee-list" id="employeeList">
+                <input
+                    type="text"
+                    class="employee-search"
+                    id="employeeSearch"
+                    placeholder="Search name or department"
+                    aria-label="Search employees"
+                    autocomplete="off"
+                >
 
-            @foreach($employees as $employee)
+                <div class="employee-list" id="employeeList">
 
-                <div class="employee-row">
+                    @forelse($employees as $employee)
 
-                    <div class="employee-info">
+                        @php
+                            $firstName = $employee->user->first_name ?? '';
+                            $lastName = $employee->user->last_name ?? '';
 
-                        <div class="employee-avatar">
-                            {{ strtoupper(substr($employee->user->first_name, 0, 1) . substr($employee->user->last_name, 0, 1)) }}
-                        </div>
+                            $employeeName = trim(
+                                $firstName . ' ' . $lastName
+                            );
 
-                        <div>
-                            <div class="employee-name">
-                                {{ $employee->user->first_name }} {{ $employee->user->last_name }}
+                            $departmentName = $employee->department->department_name ?? '';
+
+                            $searchText = strtolower(
+                                $employeeName . ' ' .
+                                $departmentName . ' ' .
+                                ($employee->designation ?? '') . ' ' .
+                                $employee->employee_id
+                            );
+
+                            $initials = strtoupper(
+                                substr($firstName, 0, 1) .
+                                substr($lastName, 0, 1)
+                            );
+                        @endphp
+
+                        <div
+                            class="employee-row"
+                            data-search="{{ $searchText }}"
+                        >
+
+                            <div class="employee-info">
+
+                                <div class="employee-avatar">
+                                    {{ $initials ?: 'E' }}
+                                </div>
+
+                                <div>
+                                    <div class="employee-name">
+                                        {{ $employeeName ?: 'Employee #' . $employee->employee_id }}
+                                    </div>
+
+                                    <div class="employee-details">
+                                        {{ $employee->designation ?: 'No designation assigned' }}
+                                        · EMP-{{ str_pad($employee->employee_id, 3, '0', STR_PAD_LEFT) }}
+                                    </div>
+                                </div>
+
                             </div>
 
-                            <div class="employee-details">
-                                {{ $employee->designation }}
-                                · EMP-{{ str_pad($employee->employee_id, 3, '0', STR_PAD_LEFT) }}
-                            </div>
+                            <a
+                                href="{{ route('admin.profile-view', $employee->employee_id) }}"
+                                class="view-link"
+                            >
+                                View →
+                            </a>
+
                         </div>
 
+                    @empty
+
+                        <div class="empty-state">
+                            No employees have been added yet.
+                        </div>
+
+                    @endforelse
+
+                    <div
+                        class="empty-state"
+                        id="employeeSearchEmpty"
+                        style="display: none;"
+                    >
+                        No employees match your search.
                     </div>
-
-                    <a href="#" class="view-link">View →</a>
 
                 </div>
 
-            @endforeach
+            </div>
 
-        </div>
-
-    </div>
-
-</section>
+        </section>
 
         <!-- Leave requests -->
 
@@ -616,56 +754,134 @@
 
             <div class="section-heading">
                 <h2>Leave requests</h2>
-                <span class="section-count">2 pending</span>
+
+                <span class="section-count">
+                    {{ $pendingLeaveCount }} pending
+                </span>
             </div>
 
             <div class="leave-list">
 
-                <article class="leave-card">
+                @forelse($pendingLeaveRequests as $leaveRequest)
 
-                    <div class="leave-card-header">
-                        <span class="leave-name">Leah Chen</span>
-                        <span class="pending-badge">Pending</span>
+                    @php
+                        $leaveEmployee = $leaveRequest->employee;
+                        $leaveUser = $leaveEmployee->user ?? null;
+
+                        $leaveEmployeeName = trim(
+                            ($leaveUser->first_name ?? '') . ' ' .
+                            ($leaveUser->last_name ?? '')
+                        );
+
+                        if ($leaveEmployeeName === '') {
+                            $leaveEmployeeName = 'Employee #' . $leaveRequest->employee_id;
+                        }
+
+                        $startDate = $leaveRequest->start_date;
+                        $endDate = $leaveRequest->end_date;
+
+                        $dateLabel = $startDate
+                            ? $startDate->format('M j')
+                            : 'Date unavailable';
+
+                        if ($endDate && $startDate && !$startDate->isSameDay($endDate)) {
+                            $dateLabel .= '–' . $endDate->format('M j');
+                        }
+                    @endphp
+
+                    <article class="leave-card">
+
+                        <div class="leave-card-header">
+
+                            <span class="leave-name">
+                                {{ $leaveEmployeeName }}
+                            </span>
+
+                            <span class="pending-badge">
+                                Pending
+                            </span>
+
+                        </div>
+
+                        <div class="leave-details">
+
+                            {{ $dateLabel }}
+                            · {{ $leaveRequest->leave_type }}
+
+                            @if($leaveRequest->submitted_at)
+                                <br>
+                                Submitted {{ $leaveRequest->submitted_at->format('M j, Y') }}
+                            @endif
+
+                        </div>
+
+                        @if($leaveRequest->reason)
+                            <div class="leave-reason">
+                                {{ $leaveRequest->reason }}
+                            </div>
+                        @endif
+
+                        <div class="leave-actions">
+
+                            {{-- Decline request --}}
+
+                            <form
+                                method="POST"
+                                action="{{ route('admin.leave-requests.update-status', $leaveRequest->request_id) }}"
+                            >
+                                @csrf
+                                @method('PATCH')
+
+                                <input
+                                    type="hidden"
+                                    name="status"
+                                    value="Rejected"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="leave-button decline-button"
+                                    onclick="return confirm('Are you sure you want to decline this leave request?')"
+                                >
+                                    Decline
+                                </button>
+                            </form>
+
+                            {{-- Approve request --}}
+
+                            <form
+                                method="POST"
+                                action="{{ route('admin.leave-requests.update-status', $leaveRequest->request_id) }}"
+                            >
+                                @csrf
+                                @method('PATCH')
+
+                                <input
+                                    type="hidden"
+                                    name="status"
+                                    value="Approved"
+                                >
+
+                                <button
+                                    type="submit"
+                                    class="leave-button approve-button"
+                                    onclick="return confirm('Are you sure you want to approve this leave request?')"
+                                >
+                                    Approve
+                                </button>
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                @empty
+
+                    <div class="leave-card empty-state">
+                        There are currently no pending leave requests.
                     </div>
 
-                    <div class="leave-details">
-                        Nov 12–13 · Annual leave · 2 days
-                    </div>
-
-                    <div class="leave-actions">
-                        <button type="button" class="leave-button decline-button">
-                            Decline
-                        </button>
-
-                        <button type="button" class="leave-button approve-button">
-                            Approve
-                        </button>
-                    </div>
-
-                </article>
-
-                <article class="leave-card">
-
-                    <div class="leave-card-header">
-                        <span class="leave-name">Noah Williams</span>
-                        <span class="pending-badge">Pending</span>
-                    </div>
-
-                    <div class="leave-details">
-                        Nov 16 · Personal leave · 1 day
-                    </div>
-
-                    <div class="leave-actions">
-                        <button type="button" class="leave-button decline-button">
-                            Decline
-                        </button>
-
-                        <button type="button" class="leave-button approve-button">
-                            Approve
-                        </button>
-                    </div>
-
-                </article>
+                @endforelse
 
             </div>
 
@@ -674,5 +890,50 @@
     </div>
 
 </main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+        // Employee search
+
+        const employeeSearch = document.getElementById('employeeSearch');
+        const employeeRows = document.querySelectorAll('.employee-row');
+        const searchEmpty = document.getElementById('employeeSearchEmpty');
+
+        if (employeeSearch) {
+
+            employeeSearch.addEventListener('input', function () {
+
+                const searchValue = this.value.trim().toLowerCase();
+
+                let visibleCount = 0;
+
+                employeeRows.forEach(function (row) {
+
+                    const employeeData = row.dataset.search || '';
+
+                    const matches = employeeData.includes(searchValue);
+
+                    row.style.display = matches ? 'flex' : 'none';
+
+                    if (matches) {
+                        visibleCount++;
+                    }
+
+                });
+
+                if (searchEmpty) {
+                    searchEmpty.style.display =
+                        employeeRows.length > 0 && visibleCount === 0
+                            ? 'block'
+                            : 'none';
+                }
+
+            });
+
+        }
+
+    });
+</script>
 
 @endsection
