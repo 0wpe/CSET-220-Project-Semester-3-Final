@@ -22,29 +22,43 @@ use App\Models\LeaveRequest;
 
 class AdminController extends Controller
 {
+    
     public function dashboard()
-{
-    $employees = Employee::with(['user', 'department'])->get();
+    {
+        $employees = Employee::with(['user', 'department'])->get();
 
-    $employeeCount = Employee::count();
+        $employeeCount = Employee::count();
 
-    $onClockCount = Attendance::whereNull('clock_out')
-        ->distinct()
-        ->count('employee_id');
+        $onClockCount = Attendance::whereNull('clock_out')
+            ->distinct()
+            ->count('employee_id');
 
-    $onLeaveCount = LeaveRequest::where('status', 'Approved')
-        ->whereDate('start_date', '<=', now()->toDateString())
-        ->whereDate('end_date', '>=', now()->toDateString())
-        ->distinct()
-        ->count('employee_id');
+        $onLeaveCount = LeaveRequest::where('status', 'Approved')
+            ->whereDate('start_date', '<=', now()->toDateString())
+            ->whereDate('end_date', '>=', now()->toDateString())
+            ->distinct()
+            ->count('employee_id');
 
-    return view('admin.dashboard', compact(
-        'employees',
-        'employeeCount',
-        'onClockCount',
-        'onLeaveCount'
-    ));
-}
+        // Retrieve actual pending leave requests.
+        $pendingLeaveRequests = LeaveRequest::with([
+            'employee.user',
+        ])
+            ->where('status', 'Pending')
+            ->orderBy('submitted_at', 'desc')
+            ->get();
+
+        $pendingLeaveCount = $pendingLeaveRequests->count();
+
+        return view('admin.dashboard', compact(
+            'employees',
+            'employeeCount',
+            'onClockCount',
+            'onLeaveCount',
+            'pendingLeaveRequests',
+            'pendingLeaveCount'
+        ));
+    }
+
 
     public function employees()
     {
