@@ -125,11 +125,9 @@ Route::middleware(['auth', 'role:Admin'])
             ->where('month', '[0-9]{4}-[0-9]{2}')
             ->name('admin.payroll.process');
 
-        Route::get('/payroll/{month}/employee/{employeeId}/payslip', [PayrollController::class, 'adminDownloadPayslip'])
-            ->where([
-                'month' => '[0-9]{4}-[0-9]{2}',
-                'employeeId' => '[0-9]+',
-            ])
+        // Download a selected employee's processed payslip by payroll ID
+        Route::get('/payroll/payslip/{payrollId}', [PayrollController::class, 'adminDownloadPayslip'])
+            ->whereNumber('payrollId')
             ->name('admin.payroll.payslip');
 
         // Schedule Management

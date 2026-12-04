@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Payroll Management')
@@ -964,13 +965,10 @@
 
                     <!-- Download payslip for the selected employee -->
 
-                    @if($selectedPayroll && $selectedPayroll->is_processed)
+                    @if($selectedPayroll && $selectedPayroll->is_processed && !empty($selectedPayroll->payroll_id))
 
                         <a
-                            href="{{ route('admin.payroll.payslip', [
-                                'month' => $month,
-                                'employeeId' => $selectedPayroll->employee_id
-                            ]) }}"
+                            href="{{ route('admin.payroll.payslip', $selectedPayroll->payroll_id) }}"
                             class="action-button payslip-button"
                         >
                             Download Payslip

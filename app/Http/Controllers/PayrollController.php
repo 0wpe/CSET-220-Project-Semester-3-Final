@@ -343,19 +343,18 @@ class PayrollController extends Controller
         return $pdf->download("payslip-{$month}.pdf");
     }
 
-    // Open a selected employee's processed payslip for the admin
-    // Download a selected employee's processed payslip as a PDF
-    public function adminDownloadPayslip($employeeId, $month)
+    // Download a selected employee's processed payslip as a PDF for the admin
+    public function adminDownloadPayslip($payrollId)
     {
-        $employee = Employee::with('user')
-            ->findOrFail($employeeId);
-
-        $monthDate = Carbon::parse($month)->startOfMonth();
-
-        $payroll = Payroll::where('employee_id', $employee->employee_id)
-            ->whereDate('payroll_month', $monthDate->toDateString())
+        $payroll = Payroll::with('employee.user')
             ->where('is_processed', true)
-            ->firstOrFail();
+            ->findOrFail($payrollId);
+
+        $employee = $payroll->employee;
+
+        if (!$employee || !$employee->user) {
+            abort(404);
+        }
 
         // Reuse the exact same PDF design as the Employee side
         $pdf = Pdf::loadView('employee.payslip-pdf', compact(
@@ -363,11 +362,11 @@ class PayrollController extends Controller
             'payroll'
         ))->setPaper('a4', 'portrait');
 
-        $monthLabel = $monthDate->format('Y-m');
+        $month = Carbon::parse($payroll->payroll_month)->format('Y-m');
 
         // Download the PDF directly
         return $pdf->download(
-            "payslip-{$employee->employee_id}-{$monthLabel}.pdf"
+            "payslip-{$employee->employee_id}-{$month}.pdf"
         );
     }
 }
