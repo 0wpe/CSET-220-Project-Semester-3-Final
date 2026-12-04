@@ -657,7 +657,7 @@
         </div>
     @endif
 
-    {{-- Specific 'error' Key or General Validation Errors --}}
+    {{-- Validation Errors --}}
     @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show" role="alert" style="text-align: center">
             @if ($errors->has('error'))
@@ -696,16 +696,17 @@
                     </div>
 
                     <div class="balance-number">
-                        12 days
+                        {{ $annualLeaveRemaining ?? 0 }}
+                        {{ \Illuminate\Support\Str::plural('day', $annualLeaveRemaining ?? 0) }}
                     </div>
 
                     <div class="balance-caption">
-                        Your current annual leave balance
+                        {{ $annualLeaveUsed ?? 0 }} of {{ $annualLeaveAllowance ?? 12 }} days used this year
                     </div>
                 </div>
 
                 <div class="balance-renewal">
-                    Renews Jan 1, 2027
+                    Renews {{ isset($annualLeaveRenewalDate) ? $annualLeaveRenewalDate->format('M j, Y') : 'January 1' }}
                 </div>
 
             </section>
@@ -722,7 +723,11 @@
                     </p>
                 </div>
 
-                <form class="leave-form" method="POST" action="{{ url('employee/leave-requests') }}">
+                <form
+                    class="leave-form"
+                    method="POST"
+                    action="{{ route('leave-requests.store') }}"
+                >
                     @csrf
 
                     <div class="form-group">
@@ -731,8 +736,8 @@
                             Leave type
                         </label>
 
-                        <select class="form-control" id="leave-type" name="leave_type">
-                            <option value="Annual Leave" {{ old('leave_type') === 'Annual Leave' ? 'selected' : '' }}>Annual leave</option>
+                        <select class="form-control" id="leave-type" name="leave_type" required>
+                            <option value="Annual Leave" {{ old('leave_type', 'Annual Leave') === 'Annual Leave' ? 'selected' : '' }}>Annual leave</option>
                             <option value="Personal Leave" {{ old('leave_type') === 'Personal Leave' ? 'selected' : '' }}>Personal leave</option>
                             <option value="Sick Leave" {{ old('leave_type') === 'Sick Leave' ? 'selected' : '' }}>Sick leave</option>
                             <option value="Unpaid Leave" {{ old('leave_type') === 'Unpaid Leave' ? 'selected' : '' }}>Unpaid leave</option>
@@ -753,7 +758,9 @@
                                 type="date"
                                 id="start-date"
                                 name="start_date"
-                                value="{{ old('start_date', '2026-11-23') }}"
+                                min="{{ now()->toDateString() }}"
+                                value="{{ old('start_date') }}"
+                                required
                             >
 
                         </div>
@@ -769,15 +776,21 @@
                                 type="date"
                                 id="end-date"
                                 name="end_date"
-                                value="{{ old('end_date', '2026-11-24') }}"
+                                min="{{ now()->toDateString() }}"
+                                value="{{ old('end_date') }}"
+                                required
                             >
 
                         </div>
 
                     </div>
 
-                    <div class="days-info">
-                        2 working days · 10 days remaining
+                    <div
+                        class="days-info"
+                        id="days-info"
+                        aria-live="polite"
+                    >
+                        Select your dates to calculate scheduled working days.
                     </div>
 
                     <div class="form-group">
@@ -792,7 +805,7 @@
                             name="reason"
                             maxlength="500"
                             placeholder="Enter your reason for requesting leave..."
-                        >{{ old('reason', 'Taking a short break to spend time with family.') }}</textarea>
+                        >{{ old('reason') }}</textarea>
 
                         <div class="reason-footer">
                             <span>Maximum 500 characters</span>
@@ -802,7 +815,7 @@
                     </div>
 
                     <p class="approval-note">
-                        Sent to Alex Morgan for approval.
+                        Your request will be sent to an administrator for review.
                     </p>
 
                     <button type="submit" class="submit-button">
@@ -825,17 +838,24 @@
 
                     <h2>Recent requests</h2>
 
-                    <a href="#" class="view-all">
-                        View all →
-                    </a>
+                    <span class="view-all">
+                        Latest 5
+                    </span>
 
                 </div>
 
                 <div class="request-list">
 
                     @forelse ($recentRequests ?? collect() as $leaveRequest)
+
                         @php
-                            $days = $leaveRequest->start_date->diffInDays($leaveRequest->end_date) + 1;
+                            $requestStart = \Carbon\Carbon::parse($leaveRequest->start_date)->toDateString();
+                            $requestEnd = \Carbon\Carbon::parse($leaveRequest->end_date)->toDateString();
+
+                            $days = count(array_filter(
+                                $scheduledWorkDates ?? [],
+                                fn ($date) => $date >= $requestStart && $date <= $requestEnd
+                            ));
                         @endphp
 
                         <div class="request-card">
@@ -847,7 +867,10 @@
                                 </div>
 
                                 <div class="request-date">
-                                    {{ $leaveRequest->start_date->format('M j, Y') }} · {{ $days }} {{ \Illuminate\Support\Str::plural('day', $days) }}
+                                    {{ \Carbon\Carbon::parse($leaveRequest->start_date)->format('M j, Y') }}
+                                    ·
+                                    {{ $days }}
+                                    {{ \Illuminate\Support\Str::plural('scheduled day', $days) }}
                                 </div>
 
                             </div>
@@ -898,17 +921,108 @@
         const reasonInput = document.getElementById('leave-reason');
         const characterCount = document.getElementById('character-count');
 
-        if (!reasonInput || !characterCount) {
-            return;
-        }
+        const leaveType = document.getElementById('leave-type');
+        const startDate = document.getElementById('start-date');
+        const endDate = document.getElementById('end-date');
+        const daysInfo = document.getElementById('days-info');
+
+        const scheduledWorkDates = @json($scheduledWorkDates ?? []);
+
+        const annualLeaveRemaining = {{ (int) ($annualLeaveRemaining ?? 0) }};
+        const currentYear = {{ now()->year }};
+
+        // Character counter
 
         function updateCharacterCount() {
+            if (!reasonInput || !characterCount) {
+                return;
+            }
+
             characterCount.textContent = `${reasonInput.value.length} / 500`;
         }
 
-        updateCharacterCount();
+        if (reasonInput && characterCount) {
+            updateCharacterCount();
 
-        reasonInput.addEventListener('input', updateCharacterCount);
+            reasonInput.addEventListener('input', updateCharacterCount);
+        }
+
+        // Keep the end date from being earlier than the start date.
+
+        function updateEndDateMinimum() {
+            if (!startDate || !endDate) {
+                return;
+            }
+
+            endDate.min = startDate.value || endDate.min;
+
+            if (endDate.value && startDate.value && endDate.value < startDate.value) {
+                endDate.value = '';
+            }
+        }
+
+        // Calculate scheduled working days from published shift assignments.
+
+        function updateWorkingDays() {
+            if (!startDate.value || !endDate.value) {
+                daysInfo.textContent = 'Select your dates to calculate scheduled working days.';
+                return;
+            }
+
+            if (endDate.value < startDate.value) {
+                daysInfo.textContent = 'End date must be on or after the start date.';
+                return;
+            }
+
+            const requestedDates = scheduledWorkDates.filter(function (date) {
+                return date >= startDate.value && date <= endDate.value;
+            });
+
+            const requestedDays = requestedDates.length;
+
+            if (requestedDays === 0) {
+                daysInfo.textContent = 'No scheduled working days found in the selected date range.';
+                return;
+            }
+
+            const isAnnualLeave = leaveType.value === 'Annual Leave';
+
+            if (!isAnnualLeave) {
+                daysInfo.textContent =
+                    `${requestedDays} scheduled ${requestedDays === 1 ? 'working day' : 'working days'}.`;
+
+                return;
+            }
+
+            const startYear = Number(startDate.value.substring(0, 4));
+            const endYear = Number(endDate.value.substring(0, 4));
+
+            if (startYear !== endYear || startYear !== currentYear) {
+                daysInfo.textContent =
+                    `${requestedDays} scheduled ${requestedDays === 1 ? 'working day' : 'working days'}. Annual allowance is checked separately for each year.`;
+
+                return;
+            }
+
+            const remainingAfterRequest = Math.max(
+                0,
+                annualLeaveRemaining - requestedDays
+            );
+
+            daysInfo.textContent =
+                `${requestedDays} scheduled ${requestedDays === 1 ? 'working day' : 'working days'} · ${remainingAfterRequest} ${remainingAfterRequest === 1 ? 'day' : 'days'} remaining after request`;
+        }
+
+        startDate.addEventListener('change', function () {
+            updateEndDateMinimum();
+            updateWorkingDays();
+        });
+
+        endDate.addEventListener('change', updateWorkingDays);
+        leaveType.addEventListener('change', updateWorkingDays);
+
+        updateEndDateMinimum();
+        updateWorkingDays();
     });
 </script>
 

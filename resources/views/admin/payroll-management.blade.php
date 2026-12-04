@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Payroll Management')
@@ -25,8 +24,6 @@
         margin: 0;
         padding: clamp(22px, 3vw, 44px) clamp(18px, 3vw, 55px);
     }
-
-    /* Page heading */
 
     .payroll-header {
         display: flex;
@@ -93,9 +90,15 @@
         border-color: var(--color-primary);
     }
 
-    .month-selector span:last-child {
-        color: var(--color-primary);
-        font-size: 17px;
+    .month-selector input {
+        width: 100%;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--color-text);
+        font: inherit;
+        cursor: pointer;
     }
 
     /* Payroll summary */
@@ -205,10 +208,32 @@
     /* Employee payroll list */
 
     .payroll-list {
+        max-height: 520px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
         padding: 5px 13px;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
         border-radius: 16px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-muted) transparent;
+    }
+
+    .payroll-list::-webkit-scrollbar {
+        width: 7px;
+    }
+
+    .payroll-list::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .payroll-list::-webkit-scrollbar-thumb {
+        background: var(--color-border);
+        border-radius: 10px;
+    }
+
+    .payroll-list::-webkit-scrollbar-thumb:hover {
+        background: var(--color-muted);
     }
 
     .payroll-row {
@@ -220,10 +245,17 @@
         border-bottom: 1px solid var(--color-border);
         border-radius: 9px;
         gap: 12px;
+        text-decoration: none;
+        color: inherit;
+        transition: background .2s ease;
     }
 
     .payroll-row:last-child {
         border-bottom: none;
+    }
+
+    .payroll-row:hover {
+        background: var(--color-surface-alt);
     }
 
     .payroll-row.selected {
@@ -291,6 +323,10 @@
 
     .employee-status.pending {
         color: #C58A4F;
+    }
+
+    .employee-status.unavailable {
+        color: #B65B5B;
     }
 
     /* Payroll details */
@@ -366,6 +402,16 @@
         font-variant-numeric: tabular-nums;
     }
 
+    .calculation-warning {
+        margin-top: 15px;
+        padding: 11px 12px;
+        border-radius: 9px;
+        background: var(--color-surface-alt);
+        color: var(--color-muted);
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
     /* Action buttons */
 
     .payroll-actions {
@@ -398,6 +444,18 @@
         color: var(--color-background);
     }
 
+    .payslip-button {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 12px 15px;
+        background: var(--color-surface-alt);
+        border: 1px solid var(--color-primary);
+        color: var(--color-primary);
+        text-decoration: none;
+    }
+
     .generate-button:hover {
         background: var(--color-surface-alt);
     }
@@ -405,6 +463,33 @@
     .process-button:hover {
         background: var(--color-primary-dark);
         border-color: var(--color-primary-dark);
+    }
+
+    .payslip-button:hover {
+        background: var(--color-primary);
+        color: var(--color-background);
+    }
+
+    .action-button:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .payroll-message {
+        margin-top: 16px;
+        padding: 12px 14px;
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        background: var(--color-surface);
+        color: var(--color-text);
+        font-size: 12px;
+    }
+
+    .empty-payroll {
+        padding: 25px 15px;
+        text-align: center;
+        color: var(--color-muted);
+        font-size: 13px;
     }
 
     /* Responsive layout */
@@ -467,6 +552,7 @@
         }
 
         .payroll-list {
+            max-height: 420px;
             padding: 4px 8px;
             border-radius: 14px;
         }
@@ -578,10 +664,18 @@
 
     <!-- Payroll month selector -->
 
-    <button type="button" class="month-selector">
-        <span>November 2026</span>
-        <span>⌄</span>
-    </button>
+    <form method="GET" action="{{ route('admin.payroll') }}">
+        <label class="month-selector">
+            <input
+                type="month"
+                name="month"
+                value="{{ $month }}"
+                onchange="this.form.submit()"
+                aria-label="Select payroll month"
+            >
+            <span>⌄</span>
+        </label>
+    </form>
 
     <!-- Payroll summary -->
 
@@ -590,18 +684,49 @@
         <div>
             <div class="summary-label">TOTAL NET PAYROLL</div>
 
-            <span class="summary-amount">$26,200.00</span>
+            <span class="summary-amount">
+                ${{ number_format($totalNetPayroll, 2) }}
+            </span>
         </div>
 
         <div class="summary-footer">
-            <span>5 employees</span>
+            <span>{{ $employeeCount }} employees</span>
 
             <span class="summary-status">
-                3 processed · 2 pending
+                {{ $processedCount }} processed ·
+                {{ $pendingCount }} pending
+                @if($notGeneratedCount > 0)
+                    · {{ $notGeneratedCount }} not generated
+                @endif
+                @if($unavailableCount > 0)
+                    · {{ $unavailableCount }} unavailable
+                @endif
             </span>
         </div>
 
     </section>
+
+    <!-- Success and error messages -->
+
+    @if(session('success'))
+        <div class="payroll-message">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="payroll-message">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="payroll-message">
+            @foreach($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
+        </div>
+    @endif
 
     <!-- Payroll workspace -->
 
@@ -613,110 +738,81 @@
 
             <div class="section-heading">
                 <h2>Employee payroll</h2>
-                <span class="section-count">5 employees</span>
+                <span class="section-count">
+                    {{ $employeeCount }} employees
+                </span>
             </div>
 
             <div class="payroll-list">
 
-                <!-- Maya Thompson -->
+                @forelse($employeePayrolls as $employeePayroll)
 
-                <div class="payroll-row">
+                    @php
+                        $nameParts = preg_split(
+                            '/\s+/',
+                            trim($employeePayroll->employee_name)
+                        );
 
-                    <div class="employee-info">
-                        <div class="employee-avatar">MT</div>
+                        $initials = '';
 
-                        <div>
-                            <div class="employee-name">Maya Thompson</div>
-                            <div class="employee-id">EMP-024</div>
+                        foreach (array_slice($nameParts, 0, 2) as $part) {
+                            $initials .= strtoupper(substr($part, 0, 1));
+                        }
+
+                        $isSelected = $selectedPayroll
+                            && $selectedPayroll->employee_id == $employeePayroll->employee_id;
+                    @endphp
+
+                    <a
+                        href="{{ route('admin.payroll', [
+                            'month' => $month,
+                            'employee_id' => $employeePayroll->employee_id
+                        ]) }}"
+                        class="payroll-row {{ $isSelected ? 'selected' : '' }}"
+                    >
+
+                        <div class="employee-info">
+                            <div class="employee-avatar">
+                                {{ $initials }}
+                            </div>
+
+                            <div>
+                                <div class="employee-name">
+                                    {{ $employeePayroll->employee_name }}
+                                </div>
+
+                                <div class="employee-id">
+                                    EMP-{{ str_pad($employeePayroll->employee_id, 3, '0', STR_PAD_LEFT) }}
+                                </div>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="payroll-row-right">
-                        <div class="employee-amount">$4,750</div>
-                        <span class="employee-status">Processed ›</span>
-                    </div>
+                        <div class="payroll-row-right">
+                            <div class="employee-amount">
+                                ${{ number_format($employeePayroll->net_pay, 2) }}
+                            </div>
 
-                </div>
-
-                <!-- Leah Chen -->
-
-                <div class="payroll-row selected">
-
-                    <div class="employee-info">
-                        <div class="employee-avatar">LC</div>
-
-                        <div>
-                            <div class="employee-name">Leah Chen</div>
-                            <div class="employee-id">EMP-018</div>
+                            <span class="employee-status
+                                {{ $employeePayroll->status === 'Pending' ? 'pending' : '' }}
+                                {{ $employeePayroll->status === 'Unavailable' ? 'unavailable' : '' }}">
+                                {{ $employeePayroll->status }}
+                                @if($isSelected)
+                                    ⌃
+                                @else
+                                    ›
+                                @endif
+                            </span>
                         </div>
+
+                    </a>
+
+                @empty
+
+                    <div class="empty-payroll">
+                        No employees were found.
                     </div>
 
-                    <div class="payroll-row-right">
-                        <div class="employee-amount">$5,800</div>
-                        <span class="employee-status pending">Pending ⌃</span>
-                    </div>
-
-                </div>
-
-                <!-- Noah Williams -->
-
-                <div class="payroll-row">
-
-                    <div class="employee-info">
-                        <div class="employee-avatar">NW</div>
-
-                        <div>
-                            <div class="employee-name">Noah Williams</div>
-                            <div class="employee-id">EMP-011</div>
-                        </div>
-                    </div>
-
-                    <div class="payroll-row-right">
-                        <div class="employee-amount">$5,100</div>
-                        <span class="employee-status">Processed ›</span>
-                    </div>
-
-                </div>
-
-                <!-- Sofia Patel -->
-
-                <div class="payroll-row">
-
-                    <div class="employee-info">
-                        <div class="employee-avatar">SP</div>
-
-                        <div>
-                            <div class="employee-name">Sofia Patel</div>
-                            <div class="employee-id">EMP-030</div>
-                        </div>
-                    </div>
-
-                    <div class="payroll-row-right">
-                        <div class="employee-amount">$4,200</div>
-                        <span class="employee-status">Processed ›</span>
-                    </div>
-
-                </div>
-
-                <!-- Alex Morgan -->
-
-                <div class="payroll-row">
-
-                    <div class="employee-info">
-                        <div class="employee-avatar">AM</div>
-
-                        <div>
-                            <div class="employee-name">Alex Morgan</div>
-                            <div class="employee-id">EMP-006</div>
-                        </div>
-                    </div>
-
-                    <div class="payroll-row-right">
-                        <div class="employee-amount">$6,350</div>
-                        <span class="employee-status pending">Pending ›</span>
-                    </div>
-
-                </div>
+                @endforelse
 
             </div>
 
@@ -731,48 +827,178 @@
                 <span class="section-count">Selected employee</span>
             </div>
 
-            <div class="payroll-details">
+            @if($selectedPayroll)
 
-                <div class="details-header">
-                    <h3 class="details-title">Leah Chen</h3>
-                    <span class="details-period">November 2026</span>
+                <div class="payroll-details">
+
+                    <div class="details-header">
+                        <h3 class="details-title">
+                            {{ $selectedPayroll->employee_name }}
+                        </h3>
+
+                        <span class="details-period">
+                            {{ $monthDate->format('F Y') }}
+                        </span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>
+                            Regular · {{ number_format($selectedPayroll->regular_hours, 2) }} hours
+                        </span>
+
+                        <span class="detail-amount">
+                            ${{ number_format(
+                                $selectedPayroll->gross_pay - $selectedPayroll->deductions,
+                                2
+                            ) }}
+                        </span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>
+                            Overtime · {{ number_format($selectedPayroll->overtime_hours, 2) }} hours
+                        </span>
+
+                        <span class="detail-amount">
+                            Included in gross pay
+                        </span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Deductions</span>
+
+                        <span class="detail-amount">
+                            −${{ number_format($selectedPayroll->deductions, 2) }}
+                        </span>
+                    </div>
+
+                    <div class="total-divider"></div>
+
+                    <div class="detail-row">
+                        <span>Gross pay</span>
+
+                        <span class="detail-amount">
+                            ${{ number_format($selectedPayroll->gross_pay, 2) }}
+                        </span>
+                    </div>
+
+                    <div class="total-row">
+                        <span>Net pay</span>
+
+                        <span class="total-amount">
+                            ${{ number_format($selectedPayroll->net_pay, 2) }}
+                        </span>
+                    </div>
+
+                    @if($selectedPayroll->calculation_error)
+                        <div class="calculation-warning">
+                            Payroll cannot currently be calculated for this employee.
+                            Check that their pay rate or salary is configured correctly.
+                        </div>
+                    @elseif(!$selectedPayroll->is_generated)
+                        <div class="calculation-warning">
+                            This is a payroll preview. A payroll record has not been generated yet.
+                        </div>
+                    @elseif($selectedPayroll->is_processed)
+                        <div class="calculation-warning">
+                            This payroll has already been processed.
+                        </div>
+                    @else
+                        <div class="calculation-warning">
+                            This payroll has been generated but has not yet been processed.
+                        </div>
+                    @endif
+
                 </div>
 
-                <div class="detail-row">
-                    <span>Regular · 160 hours</span>
-                    <span class="detail-amount">$6,400.00</span>
+            @else
+
+                <div class="payroll-details">
+                    <div class="empty-payroll">
+                        Select an employee to view their payroll breakdown.
+                    </div>
                 </div>
 
-                <div class="detail-row">
-                    <span>Overtime · 3 hours</span>
-                    <span class="detail-amount">$180.00</span>
-                </div>
-
-                <div class="detail-row">
-                    <span>Deductions</span>
-                    <span class="detail-amount">−$780.00</span>
-                </div>
-
-                <div class="total-divider"></div>
-
-                <div class="total-row">
-                    <span>Total salary</span>
-                    <span class="total-amount">$5,800.00</span>
-                </div>
-
-            </div>
+            @endif
 
             <!-- Payroll actions -->
 
             <section class="payroll-actions">
 
-                <button type="button" class="action-button generate-button">
-                    Generate payslip
-                </button>
+                @if($employeeCount > 0)
 
-                <button type="button" class="action-button process-button">
-                    Process payroll · 2 pending
-                </button>
+                    <!-- Generate payroll for all employees -->
+
+                    <form
+                        method="POST"
+                        action="{{ route('admin.payroll.generate', ['month' => $month]) }}"
+                    >
+                        @csrf
+
+                        <button
+                            type="submit"
+                            class="action-button generate-button"
+                            @if($notGeneratedCount === 0) disabled @endif
+                        >
+                            Generate payroll
+                        </button>
+                    </form>
+
+                    <!-- Process all pending payroll records -->
+
+                    <form
+                        method="POST"
+                        action="{{ route('admin.payroll.process', ['month' => $month]) }}"
+                        onsubmit="return confirm('Are you sure you want to process all pending payroll records for {{ $monthDate->format('F Y') }}? Processed payroll cannot be edited through this workflow.');"
+                    >
+                        @csrf
+
+                        <button
+                            type="submit"
+                            class="action-button process-button"
+                            @if($pendingCount === 0) disabled @endif
+                        >
+                            Process payroll · {{ $pendingCount }} pending
+                        </button>
+                    </form>
+
+                    <!-- Download payslip for the selected employee -->
+
+                    @if($selectedPayroll && $selectedPayroll->is_processed)
+
+                        <a
+                            href="{{ route('admin.payroll.payslip', [
+                                'month' => $month,
+                                'employeeId' => $selectedPayroll->employee_id
+                            ]) }}"
+                            class="action-button payslip-button"
+                        >
+                            Download Payslip
+                        </a>
+
+                    @else
+
+                        <button
+                            type="button"
+                            class="action-button payslip-button"
+                            disabled
+                        >
+                            Download Payslip · Process payroll first
+                        </button>
+
+                    @endif
+
+                @else
+
+                    <button
+                        type="button"
+                        class="action-button generate-button"
+                        disabled
+                    >
+                        No employees available
+                    </button>
+
+                @endif
 
             </section>
 
