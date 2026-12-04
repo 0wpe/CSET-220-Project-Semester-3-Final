@@ -546,10 +546,21 @@
 </style>
 
 @php
-    $pendingRequests  = $leaveRequests->filter(fn ($r) => strtolower($r->status) === 'pending');
-    $approvedRequests = $leaveRequests->filter(fn ($r) => in_array(strtolower($r->status), ['approved', 'accepted'], true));
-    $rejectedRequests = $leaveRequests->filter(fn ($r) => in_array(strtolower($r->status), ['rejected', 'denied'], true));
-    $reviewedRequests = $leaveRequests->filter(fn ($r) => strtolower($r->status) !== 'pending');
+    $pendingRequests = $leaveRequests->filter(
+        fn ($r) => strtolower($r->status) === 'pending'
+    );
+
+    $approvedRequests = $leaveRequests->filter(
+        fn ($r) => in_array(strtolower($r->status), ['approved', 'accepted'], true)
+    );
+
+    $rejectedRequests = $leaveRequests->filter(
+        fn ($r) => in_array(strtolower($r->status), ['rejected', 'denied'], true)
+    );
+
+    $reviewedRequests = $leaveRequests->filter(
+        fn ($r) => strtolower($r->status) !== 'pending'
+    );
 @endphp
 
 <main class="leave-management">
@@ -635,7 +646,9 @@
                 <h2>Pending Requests</h2>
             </div>
 
-            <span class="section-count">{{ $pendingRequests->count() }} incoming</span>
+            <span class="section-count">
+                {{ $pendingRequests->count() }} incoming
+            </span>
         </div>
 
         <div class="pending-requests-body" id="pending-requests-body">
@@ -650,21 +663,23 @@
                         ? trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? ''))
                         : 'Unknown Employee';
 
-                    $employeeName = $employeeName !== '' ? $employeeName : 'Unknown Employee';
+                    $employeeName = $employeeName !== ''
+                        ? $employeeName
+                        : 'Unknown Employee';
 
                     $departmentName = $employee?->department?->department_name ?? 'General';
 
                     $start = $leaveRequest->start_date;
                     $end = $leaveRequest->end_date;
 
-                    $days = (int) $start->diffInDays($end) + 1;
+                    $days = (int) ($leaveRequest->scheduled_work_days ?? 0);
 
                     $statusLower = strtolower($leaveRequest->status);
 
                     $statusBadgeClass = match ($statusLower) {
                         'approved', 'accepted' => 'approved',
-                        'rejected', 'denied'   => 'rejected',
-                        default                => 'pending',
+                        'rejected', 'denied' => 'rejected',
+                        default => 'pending',
                     };
                 @endphp
 
@@ -699,7 +714,7 @@
                             @endif
 
                             · {{ $leaveRequest->leave_type }} · {{ $days }}
-                            {{ \Illuminate\Support\Str::plural('day', $days) }}
+                            {{ \Illuminate\Support\Str::plural('working day', $days) }}
                         </div>
 
                         <div class="leave-reason">
@@ -773,7 +788,9 @@
                 <h2>Request History</h2>
             </div>
 
-            <span class="section-count">{{ $reviewedRequests->count() }} reviewed</span>
+            <span class="section-count">
+                {{ $reviewedRequests->count() }} reviewed
+            </span>
         </div>
 
         <div class="request-history-body is-collapsed" id="request-history-body">
@@ -788,21 +805,23 @@
                         ? trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? ''))
                         : 'Unknown Employee';
 
-                    $employeeName = $employeeName !== '' ? $employeeName : 'Unknown Employee';
+                    $employeeName = $employeeName !== ''
+                        ? $employeeName
+                        : 'Unknown Employee';
 
                     $departmentName = $employee?->department?->department_name ?? 'General';
 
                     $start = $leaveRequest->start_date;
                     $end = $leaveRequest->end_date;
 
-                    $days = (int) $start->diffInDays($end) + 1;
+                    $days = (int) ($leaveRequest->scheduled_work_days ?? 0);
 
                     $statusLower = strtolower($leaveRequest->status);
 
                     $statusBadgeClass = match ($statusLower) {
                         'approved', 'accepted' => 'approved',
-                        'rejected', 'denied'   => 'rejected',
-                        default                => 'pending',
+                        'rejected', 'denied' => 'rejected',
+                        default => 'pending',
                     };
 
                     $reviewerUser = $leaveRequest->reviewer?->user;
@@ -843,7 +862,7 @@
                             @endif
 
                             · {{ $leaveRequest->leave_type }} · {{ $days }}
-                            {{ \Illuminate\Support\Str::plural('day', $days) }}
+                            {{ \Illuminate\Support\Str::plural('working day', $days) }}
                         </div>
 
                         <div class="reviewed-by">

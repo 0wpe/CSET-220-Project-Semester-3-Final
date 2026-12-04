@@ -9,6 +9,7 @@ use App\Models\Schedule;
 use App\Models\Shift;
 use App\Models\ShiftAssignment;
 use App\Models\Department;
+use App\Models\Payroll;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -44,7 +45,7 @@ class AdminController extends Controller
         return view('admin.profile-view', compact('admin'));
     }
 
-   public function store(Request $request)
+    public function store(Request $request)
     {
         $validatedData = $request->validate([
             'first_name' => 'required|string|max:100',
@@ -101,26 +102,26 @@ class AdminController extends Controller
 
         DB::transaction(function () use ($employee, $validatedData) {
 
-        $employee->user->update([
-            'email' => $validatedData['email'],
-        ]);
-
-        // Update password only if a new one was entered
-        if (!empty($validatedData['password'])) {
             $employee->user->update([
-                'password' => Hash::make($validatedData['password'])
+                'email' => $validatedData['email'],
             ]);
-        }
 
-        $employee->update([
-            'department_id' => $validatedData['department_id'],
-            'designation' => $validatedData['designation'],
-            'base_salary' => $validatedData['base_salary'] ?? 0,
-            'hourly_rate' => $validatedData['hourly_rate'] ?? 0,
-            'pay_type' => $validatedData['pay_type'],
-        ]);
+            // Update password only if a new one was entered
+            if (!empty($validatedData['password'])) {
+                $employee->user->update([
+                    'password' => Hash::make($validatedData['password'])
+                ]);
+            }
 
-    });
+            $employee->update([
+                'department_id' => $validatedData['department_id'],
+                'designation' => $validatedData['designation'],
+                'base_salary' => $validatedData['base_salary'] ?? 0,
+                'hourly_rate' => $validatedData['hourly_rate'] ?? 0,
+                'pay_type' => $validatedData['pay_type'],
+            ]);
+
+        });
 
         return redirect()->back()->with('success', 'Employee updated successfully.');
     }
@@ -221,9 +222,167 @@ class AdminController extends Controller
         return view('admin.view-attendance');
     }
 
-    public function payroll()
+    public function payroll(Request $request)
     {
-        return view('admin.payroll-management');
+        $validated = $request->validate([
+            'month' => 'nullable|date_format:Y-m',
+            'employee_id' => 'nullable|integer',
+        ]);
+
+        $month = $validated['month'] ?? now()->format('Y-m');
+
+        $monthDate = \Carbon\Carbon::createFromFormat(
+            'Y-m-d',
+            $month . '-01'
+        )->startOfMonth();
+
+        // Load payroll records that already exist for the selected month.
+        $payrollRecords = Payroll::whereYear('payroll_month', $monthDate->year)
+            ->whereMonth('payroll_month', $monthDate->month)
+            ->get()
+            ->keyBy('employee_id');
+
+        // Load employees and their associated user accounts.
+        $employees = Employee::with('user')
+            ->orderBy('employee_id')
+            ->get();
+
+        $payrollController = app(PayrollController::class);
+
+        // Build the payroll information shown for each employee.
+        $employeePayrolls = $employees->map(function ($employee) use (
+            $payrollRecords,
+            $monthDate,
+            $payrollController
+        ) {
+            $record = $payrollRecords->get($employee->employee_id);
+
+            $calculationError = null;
+
+            if ($record) {
+                $regularHours = (float) $record->regular_hours;
+                $overtimeHours = (float) $record->overtime_hours;
+                $grossPay = (float) $record->gross_pay;
+                $deductions = (float) $record->deductions;
+                $netPay = (float) $record->net_pay;
+
+                $isGenerated = true;
+                $isProcessed = (bool) $record->is_processed;
+
+                $status = $isProcessed ? 'Processed' : 'Pending';
+
+                $payrollId = $record->payroll_id;
+            } else {
+                // Calculate a preview without saving a payroll record.
+                try {
+                    $calculation = $payrollController->calculateEmployeePay(
+                        $employee->employee_id,
+                        $monthDate->copy()
+                    );
+
+                    $regularHours = (float) ($calculation['regular_hours'] ?? 0);
+                    $overtimeHours = (float) ($calculation['overtime_hours'] ?? 0);
+                    $grossPay = (float) ($calculation['gross_pay'] ?? 0);
+                    $deductions = (float) ($calculation['deductions'] ?? 0);
+                    $netPay = (float) ($calculation['net_pay'] ?? 0);
+                } catch (\Throwable $exception) {
+                    $regularHours = 0;
+                    $overtimeHours = 0;
+                    $grossPay = 0;
+                    $deductions = 0;
+                    $netPay = 0;
+
+                    $calculationError = $exception->getMessage();
+                }
+
+                $isGenerated = false;
+                $isProcessed = false;
+                $status = $calculationError ? 'Unavailable' : 'Not generated';
+                $payrollId = null;
+            }
+
+            $firstName = $employee->user->first_name ?? '';
+            $lastName = $employee->user->last_name ?? '';
+
+            $employeeName = trim($firstName . ' ' . $lastName);
+
+            if ($employeeName === '') {
+                $employeeName = 'Employee #' . $employee->employee_id;
+            }
+
+            return (object) [
+                'employee' => $employee,
+                'employee_id' => $employee->employee_id,
+                'employee_name' => $employeeName,
+                'payroll_id' => $payrollId,
+                'regular_hours' => $regularHours,
+                'overtime_hours' => $overtimeHours,
+                'gross_pay' => $grossPay,
+                'deductions' => $deductions,
+                'net_pay' => $netPay,
+                'is_generated' => $isGenerated,
+                'is_processed' => $isProcessed,
+                'status' => $status,
+                'calculation_error' => $calculationError,
+            ];
+        });
+
+        // Calculate the summary values for the selected month.
+        $totalNetPayroll = $employeePayrolls->sum('net_pay');
+
+        $employeeCount = $employeePayrolls->count();
+
+        $processedCount = $employeePayrolls
+            ->where('is_processed', true)
+            ->count();
+
+        $pendingCount = $employeePayrolls
+            ->filter(function ($employeePayroll) {
+                return $employeePayroll->is_generated
+                    && !$employeePayroll->is_processed;
+            })
+            ->count();
+
+        $notGeneratedCount = $employeePayrolls
+            ->where('is_generated', false)
+            ->whereNull('calculation_error')
+            ->count();
+
+        $unavailableCount = $employeePayrolls
+            ->filter(function ($employeePayroll) {
+                return !empty($employeePayroll->calculation_error);
+            })
+            ->count();
+
+        // Select the employee requested in the URL, or the first employee.
+        $selectedEmployeeId = $validated['employee_id']
+            ?? optional($employeePayrolls->first())->employee_id;
+
+        $selectedPayroll = $employeePayrolls->firstWhere(
+            'employee_id',
+            $selectedEmployeeId
+        );
+
+        if (!$selectedPayroll) {
+            $selectedPayroll = $employeePayrolls->first();
+        }
+
+        $monthLabel = $monthDate->format('F Y');
+
+        return view('admin.payroll-management', compact(
+            'employeePayrolls',
+            'selectedPayroll',
+            'selectedEmployeeId',
+            'month',
+            'monthDate',
+            'monthLabel',
+            'totalNetPayroll',
+            'employeeCount',
+            'processedCount',
+            'pendingCount',
+            'notGeneratedCount',
+            'unavailableCount'
+        ));
     }
 
     // Schedule Management

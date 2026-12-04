@@ -7,6 +7,7 @@ use App\Models\Employee;
 use App\Models\Payroll;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class PayrollController extends Controller
@@ -22,7 +23,7 @@ class PayrollController extends Controller
         $end = Carbon::parse($clockOut);
 
         $minutesWorked = $start->diffInMinutes($end);
-        $minutesWorked -= $breakMinutes;
+        $minutesWorked -= $breakMinutes ?? 0;
 
         return max(0, $minutesWorked / 60);
     }
@@ -62,7 +63,7 @@ class PayrollController extends Controller
             $hours = $this->calculateHours(
                 $record->clock_in,
                 $record->clock_out,
-                $record->break_minutes
+                $record->break_minutes ?? 0
             );
 
             if (!isset($weeklyHours[$weekStart])) {
@@ -75,6 +76,7 @@ class PayrollController extends Controller
 
             $previousHours = $weeklyHours[$weekStart]['total'];
 
+            // Only hours above 40 in a workweek count as overtime
             $overtime = max(0, $previousHours + $hours - 40)
                 - max(0, $previousHours - 40);
 
@@ -84,6 +86,7 @@ class PayrollController extends Controller
 
             $recordDate = Carbon::parse($record->clock_in);
 
+            // Only include hours worked during the selected month
             if ($recordDate->between($monthStart, $monthEnd)) {
                 $weeklyHours[$weekStart]['regular'] += $regular;
                 $weeklyHours[$weekStart]['overtime'] += $overtime;
@@ -141,10 +144,11 @@ class PayrollController extends Controller
                 abort(422, 'Employee base salary is missing.');
             }
 
+            // Salaried employees receive one-twelfth of their annual salary
             $grossPay = $employee->base_salary / 12;
         }
 
-        // Estimated deductions (20%)
+        // Estimated deductions using the project's 20% assumption
         $deductions = $grossPay * 0.20;
 
         $netPay = $grossPay - $deductions;
@@ -164,31 +168,148 @@ class PayrollController extends Controller
         ];
     }
 
-    // Calculate and immediately process an employee's payroll
-    public function processEmployeePayroll($employeeId, $month)
+    // Generate an employee's payroll as an unprocessed draft
+    public function generateEmployeePayroll($employeeId, $month)
     {
         $pay = $this->calculateEmployeePay($employeeId, $month);
 
-        $payroll = Payroll::updateOrCreate(
-            [
-                'employee_id' => $pay['employee_id'],
-                'payroll_month' => $pay['payroll_month'],
-            ],
-            [
-                'total_salary' => $pay['gross_pay'],
-                'regular_hours' => $pay['regular_hours'],
-                'overtime_hours' => $pay['overtime_hours'],
-                'gross_pay' => $pay['gross_pay'],
-                'deductions' => $pay['deductions'],
-                'net_pay' => $pay['net_pay'],
-                'is_processed' => 1,
-            ]
-        );
+        $payroll = Payroll::where('employee_id', $pay['employee_id'])
+            ->whereDate('payroll_month', $pay['payroll_month'])
+            ->first();
+
+        // Never recalculate or overwrite processed payroll
+        if ($payroll && $payroll->is_processed) {
+            return [
+                'payroll' => $payroll,
+                'created' => false,
+                'message' => 'This employee’s payroll has already been processed.',
+            ];
+        }
+
+        if (!$payroll) {
+            $payroll = new Payroll();
+
+            $payroll->employee_id = $pay['employee_id'];
+            $payroll->payroll_month = $pay['payroll_month'];
+        }
+
+        $payroll->total_salary = $pay['gross_pay'];
+        $payroll->regular_hours = $pay['regular_hours'];
+        $payroll->overtime_hours = $pay['overtime_hours'];
+        $payroll->gross_pay = $pay['gross_pay'];
+        $payroll->deductions = $pay['deductions'];
+        $payroll->net_pay = $pay['net_pay'];
+        $payroll->is_processed = false;
+
+        $payroll->save();
+
+        return [
+            'payroll' => $payroll,
+            'created' => true,
+            'message' => 'Payroll draft generated successfully.',
+        ];
+    }
+
+    // Generate draft payroll for all employees for a selected month
+    public function generateMonthlyPayroll($month)
+    {
+        $month = Carbon::parse($month)->startOfMonth()->toDateString();
+
+        $employees = Employee::all();
+
+        $generated = 0;
+        $skipped = 0;
+
+        DB::transaction(function () use (
+            $employees,
+            $month,
+            &$generated,
+            &$skipped
+        ) {
+            foreach ($employees as $employee) {
+                $result = $this->generateEmployeePayroll(
+                    $employee->employee_id,
+                    $month
+                );
+
+                if ($result['created']) {
+                    $generated++;
+                } else {
+                    $skipped++;
+                }
+            }
+        });
+
+        return redirect()
+            ->route('admin.payroll', [
+                'month' => Carbon::parse($month)->format('Y-m')
+            ])
+            ->with(
+                'success',
+                "{$generated} payroll records generated or updated. {$skipped} already-processed records skipped."
+            );
+    }
+
+    // Process an existing employee payroll draft
+    public function processEmployeePayroll($employeeId, $month)
+    {
+        $month = Carbon::parse($month)->startOfMonth()->toDateString();
+
+        $payroll = DB::transaction(function () use ($employeeId, $month) {
+            $payroll = Payroll::where('employee_id', $employeeId)
+                ->whereDate('payroll_month', $month)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$payroll) {
+                abort(404, 'No payroll draft exists for this employee and month. Generate payroll first.');
+            }
+
+            if ($payroll->is_processed) {
+                abort(422, 'This payroll has already been processed.');
+            }
+
+            $payroll->is_processed = true;
+            $payroll->save();
+
+            return $payroll;
+        });
 
         return response()->json([
             'message' => 'Payroll processed successfully.',
             'payroll' => $payroll,
         ]);
+    }
+
+    // Process all unprocessed payroll drafts for a selected month
+    public function processMonthlyPayroll($month)
+    {
+        $month = Carbon::parse($month)->startOfMonth()->toDateString();
+
+        $processed = 0;
+
+        DB::transaction(function () use ($month, &$processed) {
+            $payrolls = Payroll::whereDate('payroll_month', $month)
+                ->where('is_processed', false)
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($payrolls as $payroll) {
+                $payroll->is_processed = true;
+                $payroll->save();
+
+                $processed++;
+            }
+        });
+
+        return redirect()
+            ->route('admin.payroll', [
+                'month' => Carbon::parse($month)->format('Y-m')
+            ])
+            ->with(
+                'success',
+                "{$processed} payroll records processed successfully."
+            );
     }
 
     // Retrieve an employee's processed payslips
@@ -200,10 +321,11 @@ class PayrollController extends Controller
             ->get();
     }
 
-    // Download an employee's processed payslip as a PDF
+    // Download an employee's own processed payslip as a PDF
     public function downloadPayslip($payrollId)
     {
-        $employee = Employee::where('user_id', Auth::id())
+        $employee = Employee::with('user')
+            ->where('user_id', Auth::id())
             ->firstOrFail();
 
         $payroll = Payroll::where('payroll_id', $payrollId)
@@ -219,5 +341,33 @@ class PayrollController extends Controller
         $month = Carbon::parse($payroll->payroll_month)->format('Y-m');
 
         return $pdf->download("payslip-{$month}.pdf");
+    }
+
+    // Open a selected employee's processed payslip for the admin
+    // Download a selected employee's processed payslip as a PDF
+    public function adminDownloadPayslip($employeeId, $month)
+    {
+        $employee = Employee::with('user')
+            ->findOrFail($employeeId);
+
+        $monthDate = Carbon::parse($month)->startOfMonth();
+
+        $payroll = Payroll::where('employee_id', $employee->employee_id)
+            ->whereDate('payroll_month', $monthDate->toDateString())
+            ->where('is_processed', true)
+            ->firstOrFail();
+
+        // Reuse the exact same PDF design as the Employee side
+        $pdf = Pdf::loadView('employee.payslip-pdf', compact(
+            'employee',
+            'payroll'
+        ))->setPaper('a4', 'portrait');
+
+        $monthLabel = $monthDate->format('Y-m');
+
+        // Download the PDF directly
+        return $pdf->download(
+            "payslip-{$employee->employee_id}-{$monthLabel}.pdf"
+        );
     }
 }

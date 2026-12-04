@@ -33,6 +33,7 @@ Route::middleware(['auth', 'role:Employee'])
 
         Route::get('/time-entry', [EmployeeController::class, 'timeEntry'])
             ->name('employee.time-entry');
+
         Route::post('/clock-in', [EmployeeController::class, 'clockIn'])
             ->name('employee.clock-in');
 
@@ -60,12 +61,14 @@ Route::middleware(['auth', 'role:Employee'])
 
         Route::get('/my-schedule', [EmployeeController::class, 'mySchedule']);
 
+        // Employee Payslips
         Route::get('/payslips', [EmployeeController::class, 'payslips'])
             ->name('employee.payslips');
 
         Route::get('/payslips/{payrollId}/download', [PayrollController::class, 'downloadPayslip'])
             ->name('employee.payslips.download');
 
+        // Employee Leave Requests
         Route::get('/leave-requests', [LeaveRequestController::class, 'index'])
             ->name('employee.leave-requests.index');
 
@@ -80,6 +83,7 @@ Route::middleware(['auth', 'role:Admin'])
 
         Route::get('/dashboard', [AdminController::class, 'dashboard']);
 
+        // Employee Management
         Route::get('/employees', [AdminController::class, 'employees']);
 
         Route::post('/employees', [AdminController::class, 'store']);
@@ -88,6 +92,7 @@ Route::middleware(['auth', 'role:Admin'])
 
         Route::delete('/employees/{id}', [AdminController::class, 'destroy']);
 
+        // Leave Request Management
         Route::get('/leave-requests', [LeaveRequestController::class, 'index'])
             ->name('admin.leave-requests.index');
 
@@ -105,9 +110,27 @@ Route::middleware(['auth', 'role:Admin'])
         Route::get('/profile-view/{id}', [AdminController::class, 'profileView'])
             ->name('admin.profile-view');
 
+        // Attendance
         Route::get('/attendance', [AdminController::class, 'attendance']);
 
-        Route::get('/payroll', [AdminController::class, 'payroll']);
+        // Payroll Management
+        Route::get('/payroll', [AdminController::class, 'payroll'])
+            ->name('admin.payroll');
+
+        Route::post('/payroll/{month}/generate', [PayrollController::class, 'generateMonthlyPayroll'])
+            ->where('month', '[0-9]{4}-[0-9]{2}')
+            ->name('admin.payroll.generate');
+
+        Route::post('/payroll/{month}/process', [PayrollController::class, 'processMonthlyPayroll'])
+            ->where('month', '[0-9]{4}-[0-9]{2}')
+            ->name('admin.payroll.process');
+
+        Route::get('/payroll/{month}/employee/{employeeId}/payslip', [PayrollController::class, 'adminDownloadPayslip'])
+            ->where([
+                'month' => '[0-9]{4}-[0-9]{2}',
+                'employeeId' => '[0-9]+',
+            ])
+            ->name('admin.payroll.payslip');
 
         // Schedule Management
         Route::get('/schedule-management', [AdminController::class, 'scheduleManagement']);
@@ -139,5 +162,6 @@ Route::middleware(['auth', 'role:Admin'])
         Route::patch('/schedules/{schedule}/reopen', [AdminController::class, 'reopenSchedule'])
             ->name('admin.schedules.reopen');
 
+        // Workforce Statistics
         Route::get('/statistics', [AdminController::class, 'statistics']);
     });
