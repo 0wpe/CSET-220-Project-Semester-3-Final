@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Str;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -12,7 +11,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton('server.boot_id', fn () => (string) Str::uuid());
+        $this->app->singleton('server.boot_id', function () {
+            return (string) getmypid();
+        });
     }
 
     /**
