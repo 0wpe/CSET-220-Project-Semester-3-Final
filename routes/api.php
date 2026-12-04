@@ -2,6 +2,7 @@
 <?php
 
 use App\Http\Controllers\Api\AdminApiController;
+use App\Http\Controllers\Api\EmployeeApiController;
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\LeaveRequestApiController;
 use App\Http\Controllers\Api\PayrollApiController;
@@ -26,9 +27,23 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware(['role:Employee'])
         ->prefix('employee')
         ->group(function () {
+            Route::get('/dashboard', [EmployeeApiController::class, 'dashboard']);
 
+            Route::get('/profile', [EmployeeApiController::class, 'profile']);
+            Route::put('/profile', [EmployeeApiController::class, 'updateProfile']);
+
+            Route::get('/time-entry', [EmployeeApiController::class, 'timeEntry']);
+            Route::post('/clock-in', [EmployeeApiController::class, 'clockIn']);
+            Route::post('/clock-out', [EmployeeApiController::class, 'clockOut']);
+            Route::post('/start-break', [EmployeeApiController::class, 'startBreak']);
+            Route::post('/end-break', [EmployeeApiController::class, 'endBreak']);
+            Route::post('/resume-work', [EmployeeApiController::class, 'resumeWork']);
+
+            Route::get('/my-schedule', [EmployeeApiController::class, 'mySchedule']);
+            Route::get('/payslips', [EmployeeApiController::class, 'payslips']);
+
+            Route::get('/leave-requests', [EmployeeApiController::class, 'leaveRequests']);
             Route::post('/leave-requests', [LeaveRequestApiController::class, 'store']);
-
         });
 
     // Authenticated Admin Routes
