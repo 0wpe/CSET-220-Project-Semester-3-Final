@@ -217,9 +217,209 @@ class AdminController extends Controller
         return view('admin.profile-view', compact('employee'));
     }
 
-    public function attendance()
+    public function attendance(Request $request)
     {
-        return view('admin.view-attendance');
+        $validated = $request->validate([
+            'date' => 'nullable|date_format:Y-m-d',
+            'department_id' => 'nullable|integer|exists:departments,department_id',
+        ]);
+
+        $selectedDate = $validated['date'] ?? now()->toDateString();
+
+        $selectedDepartment = $validated['department_id'] ?? null;
+
+        // Load departments for the department filter.
+        $departments = Department::orderBy('department_name')->get();
+
+        // Load employees assigned to published shifts on the selected date.
+        $assignmentsQuery = ShiftAssignment::with([
+            'employee.user',
+            'employee.department',
+            'shift',
+        ])
+            ->whereHas('shift', function ($query) use ($selectedDate) {
+                $query->whereDate('shift_date', $selectedDate)
+                    ->whereHas('schedule', function ($scheduleQuery) {
+                        $scheduleQuery->where('status', 'Published');
+                    });
+            });
+
+        // Apply the department filter when one is selected.
+        if ($selectedDepartment) {
+            $assignmentsQuery->whereHas('employee', function ($query) use ($selectedDepartment) {
+                $query->where('department_id', $selectedDepartment);
+            });
+        }
+
+        $assignments = $assignmentsQuery
+            ->orderBy('employee_id')
+            ->get();
+
+        // Retrieve attendance records for the selected shift assignments.
+        $attendanceRecords = \App\Models\Attendance::whereIn(
+            'assignment_id',
+            $assignments->pluck('assignment_id')
+        )->get()->keyBy('assignment_id');
+
+        $now = now();
+
+        // Build the attendance information displayed on the page.
+        $attendanceData = $assignments->map(function ($assignment) use (
+            $attendanceRecords,
+            $now,
+            $selectedDate
+        ) {
+            $employee = $assignment->employee;
+
+            if (!$employee) {
+                return null;
+            }
+
+            $user = $employee->user;
+
+            $attendance = $attendanceRecords->get(
+                $assignment->assignment_id
+            );
+
+            $firstName = $user->first_name ?? '';
+            $lastName = $user->last_name ?? '';
+
+            $employeeName = trim($firstName . ' ' . $lastName);
+
+            if ($employeeName === '') {
+                $employeeName = 'Employee #' . $employee->employee_id;
+            }
+
+            $initials = strtoupper(
+                (mb_substr($firstName, 0, 1) ?: '') .
+                (mb_substr($lastName, 0, 1) ?: '')
+            );
+
+            if ($initials === '') {
+                $initials = 'E';
+            }
+
+            $departmentName = $employee->department->department_name
+                ?? 'Unassigned';
+
+            $clockInTime = null;
+            $clockOutTime = null;
+            $workedSeconds = 0;
+
+            $status = 'Absent';
+
+            if ($attendance && $attendance->clock_in) {
+                $clockIn = \Carbon\Carbon::parse($attendance->clock_in);
+
+                $clockOut = $attendance->clock_out
+                    ? \Carbon\Carbon::parse($attendance->clock_out)
+                    : $now->copy();
+
+                // Do not count time beyond the current time.
+                if ($clockOut->gt($now)) {
+                    $clockOut = $now->copy();
+                }
+
+                $completedBreakSeconds = (int) $attendance->break_seconds;
+
+                // Support older attendance records that only have break_minutes.
+                if (
+                    $completedBreakSeconds === 0 &&
+                    (int) $attendance->break_minutes > 0
+                ) {
+                    $completedBreakSeconds =
+                        (int) $attendance->break_minutes * 60;
+                }
+
+                $workedSeconds = max(
+                    0,
+                    $clockOut->timestamp
+                        - $clockIn->timestamp
+                        - $completedBreakSeconds
+                );
+
+                // Exclude an active break from worked time.
+                if (
+                    $attendance->break_started_at &&
+                    !$attendance->clock_out
+                ) {
+                    $activeBreakSeconds = max(
+                        0,
+                        $now->timestamp -
+                            \Carbon\Carbon::parse(
+                                $attendance->break_started_at
+                            )->timestamp
+                    );
+
+                    $workedSeconds = max(
+                        0,
+                        $workedSeconds - $activeBreakSeconds
+                    );
+                }
+
+                $clockInTime = $clockIn->format('H:i');
+
+                $clockOutTime = $attendance->clock_out
+                    ? \Carbon\Carbon::parse($attendance->clock_out)->format('H:i')
+                    : null;
+
+                $status = $attendance->clock_out
+                    ? 'Present'
+                    : 'Clocked in';
+            }
+
+            // Format worked time as hours and minutes.
+            $workedMinutes = intdiv($workedSeconds, 60);
+
+            $hours = intdiv($workedMinutes, 60);
+            $minutes = $workedMinutes % 60;
+
+            $formattedHours = $hours . 'h ' .
+                str_pad((string) $minutes, 2, '0', STR_PAD_LEFT) . 'm';
+
+            return (object) [
+                'employee_id' => $employee->employee_id,
+                'employee_name' => $employeeName,
+                'initials' => $initials,
+                'department' => $departmentName,
+                'clock_in' => $clockInTime,
+                'clock_out' => $clockOutTime,
+                'hours' => $formattedHours,
+                'status' => $status,
+            ];
+        })->filter()->values();
+
+        // Attendance summary.
+        $employeeCount = $attendanceData->count();
+
+        $presentCount = $attendanceData
+            ->whereIn('status', ['Present', 'Clocked in'])
+            ->count();
+
+        $absentCount = $attendanceData
+            ->where('status', 'Absent')
+            ->count();
+
+        $clockedInCount = $attendanceData
+            ->where('status', 'Clocked in')
+            ->count();
+
+        // Employees who are currently clocked in.
+        $clockedInEmployees = $attendanceData
+            ->where('status', 'Clocked in')
+            ->values();
+
+        return view('admin.view-attendance', compact(
+            'departments',
+            'selectedDate',
+            'selectedDepartment',
+            'attendanceData',
+            'employeeCount',
+            'presentCount',
+            'absentCount',
+            'clockedInCount',
+            'clockedInEmployees'
+        ));
     }
 
     public function payroll(Request $request)

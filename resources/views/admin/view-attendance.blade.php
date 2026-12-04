@@ -361,6 +361,19 @@
         white-space: nowrap;
     }
 
+    /* Empty state */
+
+    .empty-attendance {
+        grid-column: 1 / -1;
+        padding: 35px 20px;
+        text-align: center;
+        color: var(--color-muted);
+        font-size: 13px;
+        background: var(--color-background);
+        border: 1px dashed var(--color-border);
+        border-radius: 13px;
+    }
+
     /* Responsive */
 
     @media (max-width: 1100px) {
@@ -472,21 +485,41 @@
         </div>
 
         <!-- Filters -->
-        <div class="filters">
+        <form
+            method="GET"
+            action="{{ url()->current() }}"
+            class="filters"
+        >
 
-            <select class="filter-select">
-                <option>November 10, 2026</option>
+            <input
+                type="date"
+                name="date"
+                class="filter-select"
+                value="{{ $selectedDate }}"
+                onchange="this.form.submit()"
+                aria-label="Select attendance date"
+            >
+
+            <select
+                name="department_id"
+                class="filter-select"
+                onchange="this.form.submit()"
+                aria-label="Select department"
+            >
+                <option value="">All departments</option>
+
+                @foreach ($departments as $department)
+                    <option
+                        value="{{ $department->department_id }}"
+                        {{ (string) $selectedDepartment === (string) $department->department_id ? 'selected' : '' }}
+                    >
+                        {{ $department->department_name }}
+                    </option>
+                @endforeach
+
             </select>
 
-            <select class="filter-select">
-                <option>All departments</option>
-                <option>Design</option>
-                <option>Engineering</option>
-                <option>Marketing</option>
-                <option>People</option>
-            </select>
-
-        </div>
+        </form>
 
     </div>
 
@@ -501,8 +534,13 @@
             </div>
 
             <div>
-                <div class="summary-number">4</div>
-                <div class="summary-description">Employees present today</div>
+                <div class="summary-number">
+                    {{ $presentCount }}
+                </div>
+
+                <div class="summary-description">
+                    Employees present today
+                </div>
             </div>
 
         </div>
@@ -515,8 +553,13 @@
             </div>
 
             <div>
-                <div class="summary-number">1</div>
-                <div class="summary-description">Employees absent today</div>
+                <div class="summary-number">
+                    {{ $absentCount }}
+                </div>
+
+                <div class="summary-description">
+                    Employees absent today
+                </div>
             </div>
 
         </div>
@@ -529,8 +572,13 @@
             </div>
 
             <div>
-                <div class="summary-number">2</div>
-                <div class="summary-description">Currently working</div>
+                <div class="summary-number">
+                    {{ $clockedInCount }}
+                </div>
+
+                <div class="summary-description">
+                    Currently working
+                </div>
             </div>
 
         </div>
@@ -546,7 +594,7 @@
 
             <div>
                 <div class="banner-title">
-                    Currently clocked in · 2 employees
+                    Currently clocked in · {{ $clockedInCount }} {{ $clockedInCount === 1 ? 'employee' : 'employees' }}
                 </div>
 
                 <div class="banner-subtitle">
@@ -558,9 +606,15 @@
 
         <div class="banner-names">
 
-            <span class="clocked-person">Noah Williams</span>
-
-            <span class="clocked-person">Alex Morgan</span>
+            @forelse ($clockedInEmployees as $employee)
+                <span class="clocked-person">
+                    {{ $employee->employee_name }}
+                </span>
+            @empty
+                <span class="clocked-person">
+                    Nobody is currently clocked in
+                </span>
+            @endforelse
 
         </div>
 
@@ -573,126 +627,61 @@
 
             <h2>Employee attendance</h2>
 
-            <span class="employee-count">5 employees</span>
+            <span class="employee-count">
+                {{ $employeeCount }} {{ $employeeCount === 1 ? 'employee' : 'employees' }}
+            </span>
 
         </div>
 
         <div class="employee-list">
 
-            <article class="employee-card">
+            @forelse ($attendanceData as $employee)
 
-                <div class="employee-identity">
+                <article class="employee-card">
 
-                    <div class="employee-avatar">MT</div>
+                    <div class="employee-identity">
 
-                    <div>
-                        <div class="employee-name">Maya Thompson</div>
-                        <div class="employee-department">Design · EMP-024</div>
+                        <div class="employee-avatar">
+                            {{ $employee->initials }}
+                        </div>
+
+                        <div>
+                            <div class="employee-name">
+                                {{ $employee->employee_name }}
+                            </div>
+
+                            <div class="employee-department">
+                                {{ $employee->department }} · EMP-{{ str_pad($employee->employee_id, 3, '0', STR_PAD_LEFT) }}
+                            </div>
+                        </div>
+
                     </div>
 
-                </div>
+                    <span class="employee-status
+                        {{ $employee->status === 'Absent' ? 'absent' : '' }}
+                        {{ $employee->status === 'Clocked in' ? 'clocked-in' : '' }}">
+                        {{ $employee->status }}
+                    </span>
 
-                <span class="employee-status">Present</span>
-
-                <div class="employee-time">
-                    In 09:00 · Out 17:00
-                </div>
-
-                <div class="employee-hours">8h 00m</div>
-
-            </article>
-
-            <article class="employee-card">
-
-                <div class="employee-identity">
-
-                    <div class="employee-avatar">LC</div>
-
-                    <div>
-                        <div class="employee-name">Leah Chen</div>
-                        <div class="employee-department">Engineering · EMP-018</div>
+                    <div class="employee-time">
+                        In {{ $employee->clock_in ?? '—' }}
+                        ·
+                        Out {{ $employee->clock_out ?? '—' }}
                     </div>
 
-                </div>
-
-                <span class="employee-status">Present</span>
-
-                <div class="employee-time">
-                    In 08:45 · Out 17:15
-                </div>
-
-                <div class="employee-hours">8h 30m</div>
-
-            </article>
-
-            <article class="employee-card">
-
-                <div class="employee-identity">
-
-                    <div class="employee-avatar">NW</div>
-
-                    <div>
-                        <div class="employee-name">Noah Williams</div>
-                        <div class="employee-department">Marketing · EMP-011</div>
+                    <div class="employee-hours">
+                        {{ $employee->hours }}
                     </div>
 
+                </article>
+
+            @empty
+
+                <div class="empty-attendance">
+                    No employees have scheduled shifts for this date and department.
                 </div>
 
-                <span class="employee-status clocked-in">Clocked in</span>
-
-                <div class="employee-time">
-                    In 09:10 · Out —
-                </div>
-
-                <div class="employee-hours">8h 20m</div>
-
-            </article>
-
-            <article class="employee-card">
-
-                <div class="employee-identity">
-
-                    <div class="employee-avatar">SP</div>
-
-                    <div>
-                        <div class="employee-name">Sofia Patel</div>
-                        <div class="employee-department">People · EMP-030</div>
-                    </div>
-
-                </div>
-
-                <span class="employee-status absent">Absent</span>
-
-                <div class="employee-time">
-                    In — · Out —
-                </div>
-
-                <div class="employee-hours">0h 00m</div>
-
-            </article>
-
-            <article class="employee-card">
-
-                <div class="employee-identity">
-
-                    <div class="employee-avatar">AM</div>
-
-                    <div>
-                        <div class="employee-name">Alex Morgan</div>
-                        <div class="employee-department">Design · EMP-006</div>
-                    </div>
-
-                </div>
-
-                <span class="employee-status clocked-in">Clocked in</span>
-
-                <div class="employee-time">
-                    In 09:00 · Out —
-                </div>
-
-                <div class="employee-hours">8h 30m</div>
-
-            </article>
+            @endforelse
 
         </div>
 
