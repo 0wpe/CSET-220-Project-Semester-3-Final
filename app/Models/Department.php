@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Department extends Model
 {
-    protected $table = 'Departments';
+    protected $table = 'departments';
     protected $primaryKey = 'department_id';
     public $timestamps = false;
 

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PayChangeHistory extends Model
 {
-    protected $table = 'PayChangeHistory';
+    protected $table = 'payChangeHistory';
     protected $primaryKey = 'history_id';
     public $timestamps = false;
 

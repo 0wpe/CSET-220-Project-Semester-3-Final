@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LeaveRequest extends Model
 {
-    protected $table = 'LeaveRequest';
+    protected $table = 'leaveRequest';
     protected $primaryKey = 'request_id';
     public $timestamps = false;
 

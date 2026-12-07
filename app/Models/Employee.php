@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Employee extends Model
 {
-    protected $table = 'Employee';
+    protected $table = 'employee';
 
     protected $primaryKey = 'employee_id';
 

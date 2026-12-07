@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Admin extends Model
 {
-    protected $table = 'Admin';
+    protected $table = 'admin';
 
     protected $primaryKey = 'admin_id';
 

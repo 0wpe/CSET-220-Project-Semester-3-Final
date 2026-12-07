@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ShiftAssignment extends Model
 {
-    protected $table = 'ShiftAssignments';
+    protected $table = 'shiftAssignments';
     protected $primaryKey = 'assignment_id';
     public $timestamps = false;
 
