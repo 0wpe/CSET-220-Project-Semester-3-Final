@@ -1,4 +1,5 @@
- @extends('layouts.app')
+
+@extends('layouts.app')
 
 @section('title', 'Add / Edit Employee')
 
@@ -177,8 +178,6 @@
         background: #FFF0F0;
     }
 
-    /* Phone layout */
-
     @media (max-width: 480px) {
         .form-grid {
             grid-template-columns: 1fr;
@@ -188,8 +187,6 @@
             grid-column: auto;
         }
     }
-
-    /* Tablet layout */
 
     @media (min-width: 768px) {
         .employee-editor {
@@ -236,8 +233,6 @@
             flex: 1;
         }
     }
-
-    /* Desktop layout */
 
     @media (min-width: 1100px) {
         .employee-editor {
@@ -296,7 +291,7 @@
             Add employee
         </button>
 
-        <button type="button" id="editMode" class="active" onclick="setMode('edit')">
+        <button type="button" id="editMode" onclick="setMode('edit')">
             Edit employee
         </button>
     </div>
@@ -347,6 +342,7 @@
                                     data-pay-type="{{ $employee->pay_type }}"
                                     data-salary="{{ $employee->base_salary }}"
                                     data-hourly="{{ $employee->hourly_rate }}"
+                                    @selected(isset($selectedEmployee) && $selectedEmployee->employee_id == $employee->employee_id)
                                 >
                                     {{ $employee->user->first_name ?? '' }}
                                     {{ $employee->user->last_name ?? '' }}
@@ -505,6 +501,8 @@
 </main>
 
 <script>
+    const employeeBaseUrl = "{{ url('/admin/employees') }}";
+
     function setMode(mode) {
         const isAdd = mode === 'add';
 
@@ -512,9 +510,25 @@
         const employeeDropdown = document.getElementById('employee_id');
 
         if (isAdd) {
-            form.action = "{{ url('/admin/employees') }}";
+            form.action = employeeBaseUrl;
             document.getElementById('methodOverride')?.remove();
+
+            employeeDropdown.value = '';
+
+            document.getElementById('first_name').value = '';
+            document.getElementById('last_name').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('designation').value = '';
+            document.getElementById('salary').value = '';
+            document.getElementById('department').value = '';
+
+            setPayType('salary');
         } else {
+            if (!employeeDropdown.value) {
+                alert('Please select an employee first.');
+                return;
+            }
+
             if (!document.getElementById('methodOverride')) {
                 const methodInput = document.createElement('input');
                 methodInput.type = 'hidden';
@@ -524,9 +538,9 @@
                 form.appendChild(methodInput);
             }
 
-            if (employeeDropdown.value) {
-                form.action = "{{ url('/admin/employees') }}/" + employeeDropdown.value;
-            }
+            form.action = employeeBaseUrl + '/' + employeeDropdown.value;
+
+            loadEmployee();
         }
 
         document.getElementById('addMode').classList.toggle('active', isAdd);
@@ -540,16 +554,6 @@
 
         document.getElementById('lastNameField').style.display =
             isAdd ? 'flex' : 'none';
-
-        if (isAdd) {
-            document.getElementById('first_name').value = '';
-            document.getElementById('last_name').value = '';
-            document.getElementById('email').value = '';
-            document.getElementById('designation').value = '';
-            document.getElementById('salary').value = '';
-            document.getElementById('department').value = '';
-            document.getElementById('employee_id').value = '';
-        }
 
         document.getElementById('first_name').disabled = !isAdd;
         document.getElementById('last_name').disabled = !isAdd;
@@ -572,43 +576,59 @@
             return;
         }
 
-        document.getElementById('employeeForm').action =
-            "{{ url('/admin/employees') }}/" + dropdown.value;
+        const form = document.getElementById('employeeForm');
 
-        document.getElementById('email').value = selected.dataset.email;
-        document.getElementById('department').value = selected.dataset.department;
-        document.getElementById('designation').value = selected.dataset.designation;
+        form.action = employeeBaseUrl + '/' + dropdown.value;
 
-        const payType = selected.dataset.payType;
+        if (!document.getElementById('methodOverride')) {
+            const methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = '_method';
+            methodInput.id = 'methodOverride';
+            methodInput.value = 'PUT';
+            form.appendChild(methodInput);
+        }
 
-        setPayType(payType.toLowerCase() === 'hourly' ? 'hourly' : 'salary');
+        document.getElementById('email').value =
+            selected.dataset.email || '';
+
+        document.getElementById('department').value =
+            selected.dataset.department || '';
+
+        document.getElementById('designation').value =
+            selected.dataset.designation || '';
+
+        const payType = (selected.dataset.payType || '').toLowerCase();
+
+        setPayType(payType === 'hourly' ? 'hourly' : 'salary');
 
         document.getElementById('salary').value =
-            payType.toLowerCase() === 'hourly'
-                ? selected.dataset.hourly
-                : selected.dataset.salary;
+            payType === 'hourly'
+                ? selected.dataset.hourly || ''
+                : selected.dataset.salary || '';
     }
 
-    setMode('add');
-
     function setPayType(type) {
-        document.getElementById('hourlyMode').classList.toggle('active', type === 'hourly');
-        document.getElementById('salaryMode').classList.toggle('active', type === 'salary');
+        document.getElementById('hourlyMode').classList.toggle(
+            'active',
+            type === 'hourly'
+        );
+
+        document.getElementById('salaryMode').classList.toggle(
+            'active',
+            type === 'salary'
+        );
 
         document.getElementById('salaryLabel').textContent =
-            type === 'hourly' ? 'Hourly rate (USD)' : 'Monthly salary (USD)';
+            type === 'hourly'
+                ? 'Hourly rate (USD)'
+                : 'Monthly salary (USD)';
 
         document.getElementById('pay_type').value =
             type === 'hourly' ? 'Hourly' : 'Salaried';
 
         document.getElementById('salary').name =
             type === 'hourly' ? 'hourly_rate' : 'base_salary';
-    }
-
-    function saveEmployee(event) {
-        event.preventDefault();
-        alert('Employee form is ready. Saving will be available when the backend is connected.');
-        return false;
     }
 
     function deleteEmployee() {
@@ -625,15 +645,26 @@
 
         const form = document.createElement('form');
         form.method = 'POST';
-        form.action = "{{ url('/admin/employees') }}/" + employeeId;
+        form.action = employeeBaseUrl + '/' + employeeId;
+
+        const csrfToken = document.querySelector(
+            '#employeeForm input[name="_token"]'
+        ).value;
 
         form.innerHTML = `
-            @csrf
-            @method('DELETE')
+            <input type="hidden" name="_token" value="${csrfToken}">
+            <input type="hidden" name="_method" value="DELETE">
         `;
 
         document.body.appendChild(form);
         form.submit();
     }
+
+    // Initialize the page based on whether an employee was passed by the controller.
+    @if(isset($selectedEmployee))
+        setMode('edit');
+    @else
+        setMode('add');
+    @endif
 </script>
 @endsection

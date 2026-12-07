@@ -718,10 +718,10 @@
                             </div>
 
                             <a
-                                href="{{ route('admin.profile-view', $employee->employee_id) }}"
+                                href="{{ route('admin.employees.edit', $employee->employee_id) }}"
                                 class="view-link"
                             >
-                                View →
+                                Edit →
                             </a>
 
                         </div>

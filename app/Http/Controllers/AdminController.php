@@ -121,13 +121,22 @@ class AdminController extends Controller
             ->with('temporaryPassword', $temporaryPassword);
     }
 
+    
     public function update(Request $request, $id)
     {
         $employee = Employee::with('user')->findOrFail($id);
 
         $validatedData = $request->validate([
-            'email' => 'required|email|unique:Users,email,' . $employee->user_id . ',user_id',
-            'department_id' => 'required|exists:Departments,department_id',
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('Users', 'email')->ignore(
+                    $employee->user_id,
+                    'user_id'
+                ),
+            ],
+            'department_id' => 'required|exists:departments,department_id',
             'designation' => 'nullable|string|max:255',
             'base_salary' => 'nullable|numeric|min:0',
             'hourly_rate' => 'nullable|numeric|min:0',
@@ -137,29 +146,46 @@ class AdminController extends Controller
 
         DB::transaction(function () use ($employee, $validatedData) {
 
+            // Update the employee's account email.
             $employee->user->update([
                 'email' => $validatedData['email'],
             ]);
 
-            // Update password only if a new one was entered
+            // Only update the password if a new one was entered.
             if (!empty($validatedData['password'])) {
                 $employee->user->update([
-                    'password' => Hash::make($validatedData['password'])
+                    'password' => Hash::make($validatedData['password']),
                 ]);
             }
 
-            $employee->update([
+            // Update the employee's general information.
+            $employeeUpdates = [
                 'department_id' => $validatedData['department_id'],
-                'designation' => $validatedData['designation'],
-                'base_salary' => $validatedData['base_salary'] ?? 0,
-                'hourly_rate' => $validatedData['hourly_rate'] ?? 0,
+                'designation' => $validatedData['designation'] ?? null,
                 'pay_type' => $validatedData['pay_type'],
-            ]);
+            ];
 
+            // Only update the salary field used by the selected pay type.
+            if ($validatedData['pay_type'] === 'Salaried') {
+                if (array_key_exists('base_salary', $validatedData)) {
+                    $employeeUpdates['base_salary'] =
+                        $validatedData['base_salary'];
+                }
+            } else {
+                if (array_key_exists('hourly_rate', $validatedData)) {
+                    $employeeUpdates['hourly_rate'] =
+                        $validatedData['hourly_rate'];
+                }
+            }
+
+            $employee->update($employeeUpdates);
         });
 
-        return redirect()->back()->with('success', 'Employee updated successfully.');
+        return redirect()
+            ->back()
+            ->with('success', 'Employee updated successfully.');
     }
+
 
     public function updateProfile(Request $request)
     {
