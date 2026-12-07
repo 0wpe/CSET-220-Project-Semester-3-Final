@@ -49,26 +49,26 @@ class LeaveRequestController extends Controller
                 );
 
                 // Retrieve published scheduled dates for the employees.
-                $scheduledDatesByEmployee = DB::table('ShiftAssignments')
+                $scheduledDatesByEmployee = DB::table('shiftassignments')
                     ->join(
-                        'Shifts',
-                        'ShiftAssignments.shift_id',
+                        'shifts',
+                        'shiftassignments.shift_id',
                         '=',
-                        'Shifts.shift_id'
+                        'shifts.shift_id'
                     )
                     ->join(
-                        'Schedules',
-                        'Shifts.schedule_id',
+                        'schedules',
+                        'shifts.schedule_id',
                         '=',
-                        'Schedules.schedule_id'
+                        'schedules.schedule_id'
                     )
-                    ->whereIn('ShiftAssignments.employee_id', $employeeIds)
-                    ->where('Schedules.status', 'Published')
-                    ->whereDate('Shifts.shift_date', '>=', $firstDate)
-                    ->whereDate('Shifts.shift_date', '<=', $lastDate)
+                    ->whereIn('shiftassignments.employee_id', $employeeIds)
+                    ->where('schedules.status', 'Published')
+                    ->whereDate('shifts.shift_date', '>=', $firstDate)
+                    ->whereDate('shifts.shift_date', '<=', $lastDate)
                     ->select(
-                        'ShiftAssignments.employee_id',
-                        'Shifts.shift_date'
+                        'shiftassignments.employee_id',
+                        'shifts.shift_date'
                     )
                     ->distinct()
                     ->get()
@@ -318,8 +318,6 @@ class LeaveRequestController extends Controller
             }
 
             // Recheck the annual allowance at approval time.
-            // This prevents multiple pending requests from exceeding
-            // the employee's allowance when approved separately.
             if ($leaveRequest->leave_type === 'Annual Leave') {
                 $allowanceError = $this->checkAnnualLeaveAllowance(
                     $leaveRequest->employee_id,
@@ -373,37 +371,37 @@ class LeaveRequestController extends Controller
         ?string $startDate = null,
         ?string $endDate = null
     ): array {
-        $query = DB::table('ShiftAssignments')
+        $query = DB::table('shiftassignments')
             ->join(
-                'Shifts',
-                'ShiftAssignments.shift_id',
+                'shifts',
+                'shiftassignments.shift_id',
                 '=',
-                'Shifts.shift_id'
+                'shifts.shift_id'
             )
             ->join(
-                'Schedules',
-                'Shifts.schedule_id',
+                'schedules',
+                'shifts.schedule_id',
                 '=',
-                'Schedules.schedule_id'
+                'schedules.schedule_id'
             )
             ->where(
-                'ShiftAssignments.employee_id',
+                'shiftassignments.employee_id',
                 $employeeId
             )
-            ->where('Schedules.status', 'Published')
-            ->select('Shifts.shift_date')
+            ->where('schedules.status', 'Published')
+            ->select('shifts.shift_date')
             ->distinct()
-            ->orderBy('Shifts.shift_date');
+            ->orderBy('shifts.shift_date');
 
         if ($startDate) {
-            $query->whereDate('Shifts.shift_date', '>=', $startDate);
+            $query->whereDate('shifts.shift_date', '>=', $startDate);
         }
 
         if ($endDate) {
-            $query->whereDate('Shifts.shift_date', '<=', $endDate);
+            $query->whereDate('shifts.shift_date', '<=', $endDate);
         }
 
-        return $query->pluck('shift_date')
+        return $query->pluck('shifts.shift_date')
             ->map(function ($date) {
                 return Carbon::parse($date)->toDateString();
             })
