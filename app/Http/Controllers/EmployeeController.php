@@ -619,12 +619,36 @@ class EmployeeController extends Controller
         return view('employee.payslips', compact('employee', 'payrolls'));
     }
 
+    /*
+     * Display the employee management page.
+     */
     public function index()
     {
         $employees = Employee::with('user')->get();
         $departments = Department::all();
 
-        return view('admin.add-edit-employee', compact('employees', 'departments'));
+        return view('admin.add-edit-employee', compact(
+            'employees',
+            'departments'
+        ));
+    }
+
+    /*
+     * Display the employee management page with a selected employee loaded.
+     */
+    public function edit($id)
+    {
+        $employees = Employee::with('user')->get();
+        $departments = Department::all();
+
+        $selectedEmployee = Employee::with('user')
+            ->findOrFail($id);
+
+        return view('admin.add-edit-employee', compact(
+            'employees',
+            'departments',
+            'selectedEmployee'
+        ));
     }
 
     public function store(Request $request)

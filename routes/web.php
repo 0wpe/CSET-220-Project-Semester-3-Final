@@ -84,13 +84,24 @@ Route::middleware(['auth', 'role:Admin'])
         Route::get('/dashboard', [AdminController::class, 'dashboard']);
 
         // Employee Management
-        Route::get('/employees', [AdminController::class, 'employees']);
+        Route::get('/employees', [AdminController::class, 'employees'])
+            ->name('admin.employees.index');
 
-        Route::post('/employees', [AdminController::class, 'store']);
+        Route::post('/employees', [AdminController::class, 'store'])
+            ->name('admin.employees.store');
 
-        Route::put('/employees/{id}', [AdminController::class, 'update']);
+        // Edit selected employee
+        Route::get('/employees/{id}/edit', [EmployeeController::class, 'edit'])
+            ->whereNumber('id')
+            ->name('admin.employees.edit');
 
-        Route::delete('/employees/{id}', [AdminController::class, 'destroy']);
+        Route::put('/employees/{id}', [AdminController::class, 'update'])
+            ->whereNumber('id')
+            ->name('admin.employees.update');
+
+        Route::delete('/employees/{id}', [AdminController::class, 'destroy'])
+            ->whereNumber('id')
+            ->name('admin.employees.destroy');
 
         // Leave Request Management
         Route::get('/leave-requests', [LeaveRequestController::class, 'index'])
