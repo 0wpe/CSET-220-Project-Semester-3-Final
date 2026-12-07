@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Schedule extends Model
 {
-    protected $table = 'Schedules';
+    protected $table = 'schedules';
     protected $primaryKey = 'schedule_id';
     public $timestamps = false;
 

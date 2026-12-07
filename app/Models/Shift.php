@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Shift extends Model
 {
-    protected $table = 'Shifts';
+    protected $table = 'shifts';
     protected $primaryKey = 'shift_id';
     public $timestamps = false;
 
