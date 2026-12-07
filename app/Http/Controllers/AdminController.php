@@ -1036,10 +1036,10 @@ class AdminController extends Controller
         // Attendance statistics
         // Only published schedules are included.
 
-        $dailyAttendance = DB::table('ShiftAssignments as sa')
-            ->join('Shifts as sh', 'sa.shift_id', '=', 'sh.shift_id')
-            ->join('Schedules as sc', 'sh.schedule_id', '=', 'sc.schedule_id')
-            ->leftJoin('Attendance as a', 'sa.assignment_id', '=', 'a.assignment_id')
+        $dailyAttendance = DB::table('shiftassignments as sa')
+            ->join('shifts as sh', 'sa.shift_id', '=', 'sh.shift_id')
+            ->join('schedules as sc', 'sh.schedule_id', '=', 'sc.schedule_id')
+            ->leftJoin('attendance as a', 'sa.assignment_id', '=', 'a.assignment_id')
             ->where('sc.status', 'Published')
             ->whereBetween('sh.shift_date', [$startDate, $endDate])
             ->selectRaw('

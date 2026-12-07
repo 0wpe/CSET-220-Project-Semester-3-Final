@@ -359,7 +359,7 @@ class EmployeeController extends Controller
         $validatedData = $request->validate([
             'first_name' => 'required|string|max:100',
             'last_name' => 'required|string|max:100',
-            'email' => 'required|email|max:255|unique:Users,email,' . $user->user_id . ',user_id',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->user_id . ',user_id',
             'phone_number' => 'nullable|string|max:20',
             'location' => 'nullable|string|max:255',
             'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
@@ -384,7 +384,7 @@ class EmployeeController extends Controller
             $updateData['profile_picture'] = $newPicturePath;
         }
 
-        DB::table('Users')
+        DB::table('users')
             ->where('user_id', $user->user_id)
             ->update($updateData);
 
@@ -673,7 +673,7 @@ class EmployeeController extends Controller
                 'last_name' => $validatedData['last_name'],
                 'email' => $validatedData['email'],
                 'password' => Hash::make($temporaryPassword),
-                'role' => 'employee',
+                'role' => 'Employee',
             ]);
 
             Employee::create([
@@ -701,7 +701,7 @@ class EmployeeController extends Controller
             'designation' => 'nullable|string|max:255',
             'base_salary' => 'nullable|numeric|min:0',
             'hourly_rate' => 'nullable|numeric|min:0',
-            'pay_type' => 'required|in:Hourly,Salary',
+            'pay_type' => 'required|in:Hourly,Salaried',
             'annual_leave_allowance' => 'sometimes|numeric|min:0|max:999.99',
         ]);
 
