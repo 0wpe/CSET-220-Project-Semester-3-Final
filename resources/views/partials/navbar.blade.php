@@ -1,3 +1,4 @@
+
 @php
     $navUser = auth()->user();
 @endphp
@@ -470,6 +471,11 @@
         <a href="{{ url('/employee/time-entry') }}"
            class="nav-link {{ ($activePage ?? '') === 'time' ? 'active' : '' }}">
             Time
+        </a>
+
+        <a href="{{ url('/employee/my-schedule') }}"
+           class="nav-link {{ ($activePage ?? '') === 'schedule' ? 'active' : '' }}">
+            Schedule
         </a>
 
         <a href="{{ url('/employee/leave-requests') }}"

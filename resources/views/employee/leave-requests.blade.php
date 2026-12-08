@@ -759,7 +759,7 @@
                                 id="start-date"
                                 name="start_date"
                                 min="{{ now()->toDateString() }}"
-                                value="{{ old('start_date') }}"
+                                value="{{ old('start_date', request('start_date')) }}"
                                 required
                             >
 

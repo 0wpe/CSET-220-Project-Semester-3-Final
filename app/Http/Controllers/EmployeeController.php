@@ -604,7 +604,172 @@ class EmployeeController extends Controller
 
     public function mySchedule()
     {
-        return view('employee.my-schedule');
+        $employee = Employee::with('user')
+            ->where('user_id', Auth::id())
+            ->firstOrFail();
+
+        $today = now()->toDateString();
+
+        /*
+         * Load only this employee's assignments that belong to published
+         * schedules. The existing ShiftAssignment relationships are used
+         * to reach the related shift and its schedule.
+         */
+        $assignments = ShiftAssignment::with(['shift.schedule'])
+            ->where('employee_id', $employee->employee_id)
+            ->whereHas('shift', function ($query) {
+                $query->whereHas('schedule', function ($scheduleQuery) {
+                    $scheduleQuery->where('status', 'Published');
+                });
+            })
+            ->get()
+            ->filter(function ($assignment) {
+                return $assignment->shift !== null;
+            })
+            ->sortBy(function ($assignment) {
+                return Carbon::parse($assignment->shift->shift_date)->toDateString()
+                    . ' '
+                    . $assignment->shift->start_time;
+            })
+            ->values();
+
+        /*
+         * Convert the assigned shifts into a date-keyed structure that the
+         * calendar can use directly.
+         */
+        $scheduleData = [];
+        $scheduleShifts = collect();
+
+        foreach ($assignments as $assignment) {
+            $shift = $assignment->shift;
+            $shiftDate = Carbon::parse($shift->shift_date)->toDateString();
+
+            $start = Carbon::parse($shiftDate . ' ' . $shift->start_time);
+            $end = Carbon::parse($shiftDate . ' ' . $shift->end_time);
+
+            // Support shifts that continue past midnight.
+            if ($end->lte($start)) {
+                $end->addDay();
+            }
+
+            $breakMinutes = (int) ($shift->break_minutes ?? 0);
+            $workedSeconds = max(
+                0,
+                $end->timestamp - $start->timestamp - ($breakMinutes * 60)
+            );
+
+            $shiftDetails = [
+                'assignment_id' => $assignment->assignment_id,
+                'shift_id' => $shift->shift_id,
+                'date' => $shiftDate,
+                'start_time' => $start->format('g:i A'),
+                'end_time' => $end->format('g:i A'),
+                'break_minutes' => $breakMinutes,
+                'hours' => round($workedSeconds / 3600, 2),
+                'hours_label' => number_format($workedSeconds / 3600, 1) . ' hours',
+            ];
+
+            $scheduleData[$shiftDate] ??= [
+                'status' => 'work',
+                'shifts' => [],
+            ];
+
+            $scheduleData[$shiftDate]['shifts'][] = $shiftDetails;
+            $scheduleShifts->push($shiftDetails);
+        }
+
+        /*
+         * Collect every date covered by an approved leave request.
+         * These dates are shown separately from scheduled work days.
+         */
+        $approvedLeaveRequests = $employee->leaveRequests()
+            ->whereRaw('LOWER(status) = ?', ['approved'])
+            ->get(['start_date', 'end_date']);
+
+        $approvedLeaveDates = [];
+
+        foreach ($approvedLeaveRequests as $leaveRequest) {
+            $leaveStart = Carbon::parse($leaveRequest->start_date);
+            $leaveEnd = Carbon::parse($leaveRequest->end_date);
+
+            // Ignore dates before today only for display? No. Keep the full
+            // approved range so employees can browse their schedule history.
+            for (
+                $date = $leaveStart->copy();
+                $date->lte($leaveEnd);
+                $date->addDay()
+            ) {
+                $approvedLeaveDates[] = $date->toDateString();
+            }
+        }
+
+        $approvedLeaveDates = array_values(array_unique($approvedLeaveDates));
+        sort($approvedLeaveDates);
+
+        /*
+         * Upcoming shifts and the next shift are based on today's date.
+         */
+        $upcomingShifts = $scheduleShifts
+            ->filter(function ($shift) use ($today) {
+                return $shift['date'] >= $today;
+            })
+            ->take(3)
+            ->values();
+
+        $nextShift = $upcomingShifts->first();
+
+        /*
+         * Monthly totals for the month currently displayed when the page
+         * first loads. The calendar can recalculate these when navigating.
+         */
+        $monthStart = now()->copy()->startOfMonth();
+        $monthEnd = now()->copy()->endOfMonth();
+
+        $monthlyShiftDates = $scheduleShifts
+            ->filter(function ($shift) use ($monthStart, $monthEnd) {
+                return $shift['date'] >= $monthStart->toDateString()
+                    && $shift['date'] <= $monthEnd->toDateString();
+            })
+            ->pluck('date')
+            ->unique()
+            ->values();
+
+        $monthlyLeaveDates = collect($approvedLeaveDates)
+            ->filter(function ($date) use ($monthStart, $monthEnd) {
+                return $date >= $monthStart->toDateString()
+                    && $date <= $monthEnd->toDateString();
+            })
+            ->values();
+
+        $monthlyStats = [
+            'scheduled_shifts' => $scheduleShifts
+                ->filter(function ($shift) use ($monthStart, $monthEnd) {
+                    return $shift['date'] >= $monthStart->toDateString()
+                        && $shift['date'] <= $monthEnd->toDateString();
+                })
+                ->count(),
+            'days_off' => max(
+                0,
+                $monthStart->daysInMonth
+                    - $monthlyShiftDates->count()
+                    - $monthlyLeaveDates->diff($monthlyShiftDates)->count()
+            ),
+            'approved_leave' => $monthlyLeaveDates->count(),
+        ];
+
+        $currentMonth = now()->month - 1;
+        $currentYear = now()->year;
+
+        return view('employee.my-schedule', compact(
+            'employee',
+            'scheduleData',
+            'approvedLeaveDates',
+            'upcomingShifts',
+            'nextShift',
+            'monthlyStats',
+            'currentMonth',
+            'currentYear'
+        ));
     }
 
     // Display the logged-in employee's processed payslips.

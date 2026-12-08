@@ -644,6 +644,82 @@
             padding: 17px 19px;
         }
     }
+
+
+    /* Selected calendar day */
+    .selected-day-card {
+        margin-top: 18px;
+        padding: 19px 21px;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px var(--color-shadow);
+    }
+
+    .selected-day-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 13px;
+    }
+
+    .selected-day-title {
+        margin: 0;
+        color: var(--color-text);
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .selected-day-content {
+        color: var(--color-muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .selected-shift-row {
+        padding: 11px 0;
+        border-top: 1px solid var(--color-border);
+    }
+
+    .selected-shift-row:first-child {
+        border-top: 0;
+        padding-top: 0;
+    }
+
+    .selected-shift-time {
+        color: var(--color-text);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .request-leave-link {
+        display: inline-flex;
+        align-items: center;
+        margin-top: 14px;
+        padding: 9px 13px;
+        border-radius: 9px;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .request-leave-link:hover {
+        background: var(--color-primary);
+        color: var(--color-background);
+    }
+
+    .empty-schedule-message {
+        padding: 15px;
+        background: var(--color-surface-alt);
+        border-radius: 12px;
+        color: var(--color-muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
 </style>
 
 <main class="schedule-page">
@@ -653,169 +729,110 @@
     </a>
 
     <header class="page-header">
-        <div class="eyebrow">
-            MY TIME · PUBLISHED
-        </div>
-
-        <h1 class="page-title">
-            My schedule
-        </h1>
-
+        <div class="eyebrow">MY TIME · PUBLISHED</div>
+        <h1 class="page-title">My schedule</h1>
         <p class="page-subtitle">
-            Maya Thompson · EMP-024
+            {{ $employee->user->first_name ?? 'Employee' }} {{ $employee->user->last_name ?? '' }}
+            · Employee ID: {{ $employee->employee_id }}
         </p>
     </header>
 
     <div class="schedule-content-grid">
-
         <div class="schedule-main-column">
-
             <section class="calendar-card">
-
                 <div class="calendar-header">
-
-                    <button type="button" class="month-button" id="previous-month" aria-label="Previous month">
-                        ‹
-                    </button>
-
-                    <div class="calendar-month" id="calendar-month">
-                        November 2026
-                    </div>
-
-                    <button type="button" class="month-button" id="next-month" aria-label="Next month">
-                        ›
-                    </button>
-
+                    <button type="button" class="month-button" id="previous-month" aria-label="Previous month">‹</button>
+                    <div class="calendar-month" id="calendar-month"></div>
+                    <button type="button" class="month-button" id="next-month" aria-label="Next month">›</button>
                 </div>
 
                 <div class="calendar-grid" id="calendar-grid">
-
-                    <div class="weekday">S</div>
-                    <div class="weekday">M</div>
-                    <div class="weekday">T</div>
-                    <div class="weekday">W</div>
-                    <div class="weekday">T</div>
-                    <div class="weekday">F</div>
-                    <div class="weekday">S</div>
-
+                    <div class="weekday">S</div><div class="weekday">M</div><div class="weekday">T</div>
+                    <div class="weekday">W</div><div class="weekday">T</div><div class="weekday">F</div><div class="weekday">S</div>
                 </div>
 
                 <div class="calendar-legend">
-
-                    <div class="legend-item">
-                        <span class="legend-color legend-work"></span>
-                        Scheduled
-                    </div>
-
-                    <div class="legend-item">
-                        <span class="legend-color legend-off"></span>
-                        Day off
-                    </div>
-
-                    <div class="legend-item">
-                        <span class="legend-color legend-leave"></span>
-                        Approved leave
-                    </div>
-
+                    <div class="legend-item"><span class="legend-color legend-work"></span>Scheduled</div>
+                    <div class="legend-item"><span class="legend-color legend-off"></span>Day off</div>
+                    <div class="legend-item"><span class="legend-color legend-leave"></span>Approved leave</div>
                 </div>
+            </section>
 
+            <section class="selected-day-card" aria-live="polite">
+                <div class="selected-day-heading">
+                    <h2 class="selected-day-title" id="selected-day-title">Select a date</h2>
+                </div>
+                <div class="selected-day-content" id="selected-day-content">
+                    Select a calendar date to view your assigned shift details.
+                </div>
+                <a href="#" class="request-leave-link" id="request-leave-link" style="display:none;">Request leave for this date</a>
             </section>
 
             <section class="schedule-stats">
-
                 <div class="stat-card">
                     <div class="stat-label">Scheduled shifts</div>
-                    <div class="stat-number">20</div>
+                    <div class="stat-number" id="stat-scheduled">{{ $monthlyStats['scheduled_shifts'] ?? 0 }}</div>
                 </div>
-
                 <div class="stat-card">
                     <div class="stat-label">Days off</div>
-                    <div class="stat-number">9</div>
+                    <div class="stat-number" id="stat-days-off">{{ $monthlyStats['days_off'] ?? 0 }}</div>
                 </div>
-
                 <div class="stat-card">
                     <div class="stat-label">Approved leave</div>
-                    <div class="stat-number">1</div>
+                    <div class="stat-number" id="stat-approved-leave">{{ $monthlyStats['approved_leave'] ?? 0 }}</div>
                 </div>
-
             </section>
-
         </div>
 
         <div class="schedule-side-column">
-
             <section class="next-shift">
-
-                <div class="next-shift-label">
-                    NEXT SHIFT · THU, NOV 12
-                </div>
-
-                <div class="next-shift-time">
-                    09:00 – 17:00
-                </div>
-
-                <div class="next-shift-details">
-                    8 hours · Office · Day shift
-                </div>
-
+                @if($nextShift)
+                    <div class="next-shift-label">NEXT SHIFT · {{ \Carbon\Carbon::parse($nextShift['date'])->format('D, M j') }}</div>
+                    <div class="next-shift-time">{{ $nextShift['start_time'] }} – {{ $nextShift['end_time'] }}</div>
+                    <div class="next-shift-details">{{ $nextShift['hours_label'] }} · Published schedule</div>
+                @else
+                    <div class="next-shift-label">NEXT SHIFT</div>
+                    <div class="next-shift-time">No upcoming shifts</div>
+                    <div class="next-shift-details">There are currently no published shifts assigned to you.</div>
+                @endif
             </section>
 
             <section class="upcoming-section">
-
                 <div class="section-heading">
-
-                    <h2 class="section-title">
-                        Upcoming shifts
-                    </h2>
-
-                    <span class="section-month">
-                        November
-                    </span>
-
+                    <h2 class="section-title">Upcoming shifts</h2>
+                    <span class="section-month">Next 3</span>
                 </div>
 
                 <div class="upcoming-list">
-
-                    <article class="upcoming-card">
-
-                        <div class="shift-date">
-                            <span class="shift-date-label">FRI, NOV</span>
-                            <span class="shift-date-number">13</span>
-                        </div>
-
-                        <div class="shift-info">
-                            <div class="shift-time">09:00 – 17:00</div>
-                            <div class="shift-details">8 hours · Office · Day shift</div>
-                        </div>
-
-                    </article>
-
-                    <article class="upcoming-card">
-
-                        <div class="shift-date">
-                            <span class="shift-date-label">MON, NOV</span>
-                            <span class="shift-date-number">16</span>
-                        </div>
-
-                        <div class="shift-info">
-                            <div class="shift-time">10:00 – 18:00</div>
-                            <div class="shift-details">8 hours · Office · Mid shift</div>
-                        </div>
-
-                    </article>
-
+                    @forelse($upcomingShifts as $shift)
+                        <article class="upcoming-card">
+                            <div class="shift-date">
+                                <span class="shift-date-label">{{ \Carbon\Carbon::parse($shift['date'])->format('D, M') }}</span>
+                                <span class="shift-date-number">{{ \Carbon\Carbon::parse($shift['date'])->format('j') }}</span>
+                            </div>
+                            <div class="shift-info">
+                                <div class="shift-time">{{ $shift['start_time'] }} – {{ $shift['end_time'] }}</div>
+                                <div class="shift-details">{{ $shift['hours_label'] }} · Published schedule</div>
+                            </div>
+                        </article>
+                    @empty
+                        <div class="empty-schedule-message">You do not have any upcoming shifts in the published schedule.</div>
+                    @endforelse
                 </div>
 
-                <div class="approved-leave">
-                    Approved leave · Fri, Nov 20
-                </div>
-
+                @php
+                    $futureApprovedLeave = collect($approvedLeaveDates ?? [])->filter(fn ($date) => $date >= now()->toDateString())->take(3);
+                @endphp
+                @forelse($futureApprovedLeave as $leaveDate)
+                    <div class="approved-leave">
+                        Approved leave · {{ \Carbon\Carbon::parse($leaveDate)->format('D, M j, Y') }}
+                    </div>
+                @empty
+                    <div class="empty-schedule-message" style="margin-top:15px;">No upcoming approved leave.</div>
+                @endforelse
             </section>
-
         </div>
-
     </div>
-
 </main>
 
 <script>
@@ -824,67 +841,115 @@
         const calendarMonth = document.getElementById('calendar-month');
         const previousMonthButton = document.getElementById('previous-month');
         const nextMonthButton = document.getElementById('next-month');
+        const selectedDayTitle = document.getElementById('selected-day-title');
+        const selectedDayContent = document.getElementById('selected-day-content');
+        const requestLeaveLink = document.getElementById('request-leave-link');
 
-        if (!calendarGrid || !calendarMonth || !previousMonthButton || !nextMonthButton) {
-            return;
+        if (!calendarGrid || !calendarMonth || !previousMonthButton || !nextMonthButton) return;
+
+        const scheduleData = @json($scheduleData ?? []);
+        const approvedLeaveDates = new Set(@json($approvedLeaveDates ?? []));
+        const leaveRequestUrl = @json(route('employee.leave-requests.index'));
+        const todayString = @json(now()->toDateString());
+
+        let currentMonth = Number(@json($currentMonth ?? now()->month - 1));
+        let currentYear = Number(@json($currentYear ?? now()->year));
+        let selectedDate = todayString;
+
+        const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+        const pad = value => String(value).padStart(2, '0');
+        const dateKey = (year, month, day) => `${year}-${pad(month + 1)}-${pad(day)}`;
+
+        function getMonthStats(year, month) {
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            let scheduledShifts = 0;
+            const scheduledDates = new Set();
+            let approvedLeaveCount = 0;
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const key = dateKey(year, month, day);
+                const entry = scheduleData[key];
+                if (entry && Array.isArray(entry.shifts) && entry.shifts.length) {
+                    scheduledShifts += entry.shifts.length;
+                    scheduledDates.add(key);
+                }
+                if (approvedLeaveDates.has(key)) approvedLeaveCount++;
+            }
+
+            const coveredDates = new Set([...scheduledDates, ...Array.from(approvedLeaveDates).filter(date => date.startsWith(`${year}-${pad(month + 1)}-`))]);
+            return {
+                scheduledShifts,
+                daysOff: Math.max(0, daysInMonth - coveredDates.size),
+                approvedLeave: approvedLeaveCount
+            };
         }
 
-        let currentMonth = 10;
-        let currentYear = 2026;
+        function updateStats() {
+            const stats = getMonthStats(currentYear, currentMonth);
+            document.getElementById('stat-scheduled').textContent = stats.scheduledShifts;
+            document.getElementById('stat-days-off').textContent = stats.daysOff;
+            document.getElementById('stat-approved-leave').textContent = stats.approvedLeave;
+        }
 
-        const scheduleData = {
-            2026: {
-                10: {
-                    1: 'off',
-                    2: 'work',
-                    3: 'work',
-                    4: 'work',
-                    5: 'work',
-                    6: 'work',
-                    7: 'off',
-                    8: 'off',
-                    9: 'work',
-                    10: 'work',
-                    11: 'work',
-                    12: 'work',
-                    13: 'work',
-                    14: 'off',
-                    15: 'off',
-                    16: 'work',
-                    17: 'work',
-                    18: 'work',
-                    19: 'work',
-                    20: 'leave',
-                    21: 'off',
-                    22: 'off',
-                    23: 'work',
-                    24: 'work',
-                    25: 'work',
-                    26: 'work',
-                    27: 'work',
-                    28: 'off',
-                    29: 'off',
-                    30: 'work'
-                }
+        function renderSelectedDay(date) {
+            selectedDate = date;
+            const [year, month, day] = date.split('-').map(Number);
+            const readableDate = new Date(year, month - 1, day).toLocaleDateString('en-US', {
+                weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+            });
+            const entry = scheduleData[date];
+            const isLeave = approvedLeaveDates.has(date);
+            const shifts = entry && Array.isArray(entry.shifts) ? entry.shifts : [];
+
+            selectedDayTitle.textContent = readableDate;
+            selectedDayContent.innerHTML = '';
+
+            if (shifts.length) {
+                shifts.forEach(shift => {
+                    const row = document.createElement('div');
+                    row.className = 'selected-shift-row';
+                    const time = document.createElement('div');
+                    time.className = 'selected-shift-time';
+                    time.textContent = `${shift.start_time} – ${shift.end_time}`;
+                    const details = document.createElement('div');
+                    details.textContent = `${shift.hours_label} · ${Number(shift.break_minutes || 0)} minute break`;
+                    row.append(time, details);
+                    selectedDayContent.appendChild(row);
+                });
+            } else {
+                selectedDayContent.textContent = isLeave
+                    ? 'You have approved leave scheduled for this date.'
+                    : 'No shift is assigned to you for this date. This is a day off.';
             }
-        };
+
+            if (isLeave && shifts.length) {
+                const leaveNote = document.createElement('div');
+                leaveNote.className = 'selected-shift-row';
+                leaveNote.textContent = 'You also have approved leave recorded for this date.';
+                selectedDayContent.appendChild(leaveNote);
+            }
+
+            if (date >= todayString) {
+                requestLeaveLink.href = `${leaveRequestUrl}?start_date=${encodeURIComponent(date)}`;
+                requestLeaveLink.style.display = 'inline-flex';
+            } else {
+                requestLeaveLink.style.display = 'none';
+            }
+
+            renderCalendar();
+        }
 
         function renderCalendar() {
-            const monthName = new Date(currentYear, currentMonth).toLocaleString('en-US', {
-                month: 'long'
-            });
-
+            const monthName = new Date(currentYear, currentMonth).toLocaleString('en-US', { month: 'long' });
             calendarMonth.textContent = `${monthName} ${currentYear}`;
+            calendarGrid.innerHTML = '';
 
-            calendarGrid.innerHTML = `
-                <div class="weekday">S</div>
-                <div class="weekday">M</div>
-                <div class="weekday">T</div>
-                <div class="weekday">W</div>
-                <div class="weekday">T</div>
-                <div class="weekday">F</div>
-                <div class="weekday">S</div>
-            `;
+            weekdays.forEach(day => {
+                const heading = document.createElement('div');
+                heading.className = 'weekday';
+                heading.textContent = day;
+                calendarGrid.appendChild(heading);
+            });
 
             const firstDay = new Date(currentYear, currentMonth, 1).getDay();
             const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
@@ -895,62 +960,40 @@
                 calendarGrid.appendChild(emptyDay);
             }
 
-            const monthSchedule = scheduleData[currentYear]?.[currentMonth] || {};
-
             for (let day = 1; day <= daysInMonth; day++) {
-                const status = monthSchedule[day] || 'off';
+                const key = dateKey(currentYear, currentMonth, day);
+                const entry = scheduleData[key];
+                const hasWork = !!(entry && Array.isArray(entry.shifts) && entry.shifts.length);
+                const hasLeave = approvedLeaveDates.has(key);
+                const status = hasLeave ? 'leave' : (hasWork ? 'work' : 'off');
+                const statusLabel = status === 'work' ? 'Work' : status === 'leave' ? 'Leave' : 'Off';
 
                 const dayButton = document.createElement('button');
                 dayButton.type = 'button';
-                dayButton.className = `calendar-day ${status}`;
-
-                if (currentYear === 2026 && currentMonth === 10 && day === 12) {
-                    dayButton.classList.add('selected');
-                }
-
-                const statusLabel = status === 'work'
-                    ? 'Work'
-                    : status === 'leave'
-                        ? 'Leave'
-                        : 'Off';
-
-                dayButton.innerHTML = `
-                    <span class="day-number">${day}</span>
-                    <span class="day-status">${statusLabel}</span>
-                `;
-
-                dayButton.setAttribute(
-                    'aria-label',
-                    `${monthName} ${day}, ${statusLabel}`
-                );
-
+                dayButton.className = `calendar-day ${status}${key === selectedDate ? ' selected' : ''}`;
+                dayButton.innerHTML = `<span class="day-number">${day}</span><span class="day-status">${statusLabel}</span>`;
+                dayButton.setAttribute('aria-label', `${monthName} ${day}, ${statusLabel}`);
+                dayButton.setAttribute('aria-pressed', key === selectedDate ? 'true' : 'false');
+                dayButton.addEventListener('click', () => renderSelectedDay(key));
                 calendarGrid.appendChild(dayButton);
             }
         }
 
-        previousMonthButton.addEventListener('click', function () {
-            currentMonth--;
-
-            if (currentMonth < 0) {
-                currentMonth = 11;
-                currentYear--;
-            }
-
+        function changeMonth(amount) {
+            currentMonth += amount;
+            if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+            if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+            updateStats();
             renderCalendar();
-        });
+            const firstOfMonth = dateKey(currentYear, currentMonth, 1);
+            renderSelectedDay(firstOfMonth);
+        }
 
-        nextMonthButton.addEventListener('click', function () {
-            currentMonth++;
+        previousMonthButton.addEventListener('click', () => changeMonth(-1));
+        nextMonthButton.addEventListener('click', () => changeMonth(1));
 
-            if (currentMonth > 11) {
-                currentMonth = 0;
-                currentYear++;
-            }
-
-            renderCalendar();
-        });
-
-        renderCalendar();
+        updateStats();
+        renderSelectedDay(selectedDate);
     });
 </script>
 
