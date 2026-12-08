@@ -503,45 +503,15 @@
 <script>
     const employeeBaseUrl = "{{ url('/admin/employees') }}";
 
+    let currentMode = 'add';
+
     function setMode(mode) {
         const isAdd = mode === 'add';
 
         const form = document.getElementById('employeeForm');
         const employeeDropdown = document.getElementById('employee_id');
 
-        if (isAdd) {
-            form.action = employeeBaseUrl;
-            document.getElementById('methodOverride')?.remove();
-
-            employeeDropdown.value = '';
-
-            document.getElementById('first_name').value = '';
-            document.getElementById('last_name').value = '';
-            document.getElementById('email').value = '';
-            document.getElementById('designation').value = '';
-            document.getElementById('salary').value = '';
-            document.getElementById('department').value = '';
-
-            setPayType('salary');
-        } else {
-            if (!employeeDropdown.value) {
-                alert('Please select an employee first.');
-                return;
-            }
-
-            if (!document.getElementById('methodOverride')) {
-                const methodInput = document.createElement('input');
-                methodInput.type = 'hidden';
-                methodInput.name = '_method';
-                methodInput.id = 'methodOverride';
-                methodInput.value = 'PUT';
-                form.appendChild(methodInput);
-            }
-
-            form.action = employeeBaseUrl + '/' + employeeDropdown.value;
-
-            loadEmployee();
-        }
+        currentMode = mode;
 
         document.getElementById('addMode').classList.toggle('active', isAdd);
         document.getElementById('editMode').classList.toggle('active', !isAdd);
@@ -566,17 +536,70 @@
 
         document.getElementById('deleteEmployeeButton').style.display =
             isAdd ? 'none' : 'block';
+
+        if (isAdd) {
+            form.action = employeeBaseUrl;
+
+            document.getElementById('methodOverride')?.remove();
+
+            employeeDropdown.value = '';
+
+            document.getElementById('first_name').value = '';
+            document.getElementById('last_name').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('designation').value = '';
+            document.getElementById('salary').value = '';
+            document.getElementById('department').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('password_confirmation').value = '';
+
+            setPayType('salary');
+
+        } else {
+            // Enter edit mode without requiring an employee to be selected.
+            if (employeeDropdown.value) {
+                loadEmployee();
+            } else {
+                form.action = employeeBaseUrl;
+
+                document.getElementById('methodOverride')?.remove();
+
+                document.getElementById('email').value = '';
+                document.getElementById('department').value = '';
+                document.getElementById('designation').value = '';
+                document.getElementById('salary').value = '';
+                document.getElementById('password').value = '';
+                document.getElementById('password_confirmation').value = '';
+
+                document.getElementById('deleteEmployeeButton').style.display = 'none';
+
+                setPayType('salary');
+            }
+        }
     }
 
     function loadEmployee() {
         const dropdown = document.getElementById('employee_id');
         const selected = dropdown.options[dropdown.selectedIndex];
 
+        const form = document.getElementById('employeeForm');
+
         if (!dropdown.value) {
+            form.action = employeeBaseUrl;
+
+            document.getElementById('methodOverride')?.remove();
+
+            document.getElementById('email').value = '';
+            document.getElementById('department').value = '';
+            document.getElementById('designation').value = '';
+            document.getElementById('salary').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('password_confirmation').value = '';
+
+            document.getElementById('deleteEmployeeButton').style.display = 'none';
+
             return;
         }
-
-        const form = document.getElementById('employeeForm');
 
         form.action = employeeBaseUrl + '/' + dropdown.value;
 
@@ -606,6 +629,8 @@
             payType === 'hourly'
                 ? selected.dataset.hourly || ''
                 : selected.dataset.salary || '';
+
+        document.getElementById('deleteEmployeeButton').style.display = 'block';
     }
 
     function setPayType(type) {
@@ -659,6 +684,14 @@
         document.body.appendChild(form);
         form.submit();
     }
+
+    // Prevent submitting an edit request until an employee is selected.
+    document.getElementById('employeeForm').addEventListener('submit', function (event) {
+        if (currentMode === 'edit' && !document.getElementById('employee_id').value) {
+            event.preventDefault();
+            alert('Please select an employee to edit.');
+        }
+    });
 
     // Initialize the page based on whether an employee was passed by the controller.
     @if(isset($selectedEmployee))
