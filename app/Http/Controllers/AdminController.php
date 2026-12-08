@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Attendance;
 use App\Models\LeaveRequest;
+use App\Models\PayChangeHistory;
 
 class AdminController extends Controller
 {
@@ -122,6 +123,8 @@ class AdminController extends Controller
     }
 
     
+    
+    
     public function update(Request $request, $id)
     {
         $employee = Employee::with('user')->findOrFail($id);
@@ -131,7 +134,7 @@ class AdminController extends Controller
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('Users', 'email')->ignore(
+                Rule::unique('users', 'email')->ignore(
                     $employee->user_id,
                     'user_id'
                 ),
@@ -144,41 +147,66 @@ class AdminController extends Controller
             'password' => 'nullable|string|min:8|confirmed',
         ]);
 
-        DB::transaction(function () use ($employee, $validatedData) {
+        $user = Auth::user();
 
-            // Update the employee's account email.
+        $admin = Admin::where('user_id', $user->user_id)->firstOrFail();
+
+        DB::transaction(function () use ($employee, $validatedData, $admin) {
+
             $employee->user->update([
                 'email' => $validatedData['email'],
             ]);
 
-            // Only update the password if a new one was entered.
+            // Leave the existing password unchanged if the field is empty.
             if (!empty($validatedData['password'])) {
                 $employee->user->update([
                     'password' => Hash::make($validatedData['password']),
                 ]);
             }
 
-            // Update the employee's general information.
+            $oldPayType = $employee->pay_type;
+            $oldHourlyRate = $employee->hourly_rate;
+            $oldBaseSalary = $employee->base_salary;
+
             $employeeUpdates = [
                 'department_id' => $validatedData['department_id'],
                 'designation' => $validatedData['designation'] ?? null,
                 'pay_type' => $validatedData['pay_type'],
             ];
 
-            // Only update the salary field used by the selected pay type.
             if ($validatedData['pay_type'] === 'Salaried') {
-                if (array_key_exists('base_salary', $validatedData)) {
-                    $employeeUpdates['base_salary'] =
-                        $validatedData['base_salary'];
-                }
+                $employeeUpdates['base_salary'] =
+                    $validatedData['base_salary'] ?? null;
             } else {
-                if (array_key_exists('hourly_rate', $validatedData)) {
-                    $employeeUpdates['hourly_rate'] =
-                        $validatedData['hourly_rate'];
-                }
+                $employeeUpdates['hourly_rate'] =
+                    $validatedData['hourly_rate'] ?? null;
             }
 
+            $newPayType = $validatedData['pay_type'];
+            $newHourlyRate = $employeeUpdates['hourly_rate'] ?? null;
+            $newBaseSalary = $employeeUpdates['base_salary'] ?? null;
+
+            // Check whether the employee's pay information actually changed.
+            $payChanged =
+                $oldPayType !== $newPayType ||
+                (float) $oldHourlyRate !== (float) ($newHourlyRate ?? 0) ||
+                (float) $oldBaseSalary !== (float) ($newBaseSalary ?? 0);
+
             $employee->update($employeeUpdates);
+
+            // Record the pay change and identify the admin responsible.
+            if ($payChanged) {
+                PayChangeHistory::create([
+                    'employee_id' => $employee->employee_id,
+                    'old_pay_type' => $oldPayType,
+                    'new_pay_type' => $newPayType,
+                    'old_hourly_rate' => $oldHourlyRate,
+                    'new_hourly_rate' => $newHourlyRate,
+                    'old_base_salary' => $oldBaseSalary,
+                    'new_base_salary' => $newBaseSalary,
+                    'changed_by' => $admin->admin_id,
+                ]);
+            }
         });
 
         return redirect()
