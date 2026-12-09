@@ -5,7 +5,7 @@
 
 @section('content')
 
-@include('partials.navbar', ['activePage' => 'time'])
+@include('partials.navbar', ['activePage' => 'schedule'])
 
 <style>
     .schedule-page {
