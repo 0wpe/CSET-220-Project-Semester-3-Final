@@ -23,7 +23,7 @@ use App\Models\PayChangeHistory;
 
 class AdminController extends Controller
 {
-    
+
     public function dashboard()
     {
         $employees = Employee::with(['user', 'department'])->get();
@@ -122,9 +122,9 @@ class AdminController extends Controller
             ->with('temporaryPassword', $temporaryPassword);
     }
 
-    
-    
-    
+
+
+
     public function update(Request $request, $id)
     {
         $employee = Employee::with('user')->findOrFail($id);
@@ -226,7 +226,7 @@ class AdminController extends Controller
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('Users', 'email')->ignore($user->user_id, 'user_id'),
+                Rule::unique('users', 'email')->ignore($user->user_id, 'user_id'),
             ],
             'phone_number' => 'nullable|string|max:20',
             'location' => 'nullable|string|max:255',
@@ -245,7 +245,7 @@ class AdminController extends Controller
                 ->store('profile-pictures', 'public');
         }
 
-        DB::table('Users')
+        DB::table('users')
             ->where('user_id', $user->user_id)
             ->update([
                 'first_name' => $validated['first_name'],
@@ -864,7 +864,7 @@ class AdminController extends Controller
         $this->ensureDraftSchedule($shift->schedule);
 
         $validated = $request->validate([
-            'employee_id' => 'required|exists:Employee,employee_id',
+            'employee_id' => 'required|exists:employee,employee_id',
         ]);
 
         $existingAssignment = ShiftAssignment::where('shift_id', $shift->shift_id)
