@@ -8,6 +8,10 @@
 @include('partials.navbar-admin', ['activePage' => 'leave'])
 
 <style>
+    html {
+        scrollbar-gutter: stable;
+    }
+
     * {
         box-sizing: border-box;
     }
