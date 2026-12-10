@@ -65,19 +65,39 @@
         border: 1px solid var(--color-border);
         border-radius: 12px;
         box-shadow: 0 3px 12px var(--color-shadow);
+        position: relative;
+    }
+
+    .month-selector::after {
+        content: '⌄';
+        color: var(--color-muted);
+        font-size: 17px;
+        line-height: 1;
+        pointer-events: none;
+        margin-left: 8px;
     }
 
     .month-selector select {
         width: 100%;
         height: 100%;
+        min-width: 0;
+        appearance: none;
+        -webkit-appearance: none;
         border: none;
         outline: none;
+        box-shadow: none;
         background: transparent;
         color: var(--color-text);
+        color-scheme: inherit;
         font-family: inherit;
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
+    }
+
+    .month-selector select option {
+        background-color: var(--color-surface);
+        color: var(--color-text);
     }
 
     /* Summary cards */
@@ -323,16 +343,17 @@
     /* Department distribution */
 
     .department-content {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: minmax(170px, .72fr) minmax(0, 1.28fr);
         align-items: center;
-        gap: 26px;
-        padding: 8px 0 4px;
+        gap: clamp(20px, 2.5vw, 38px);
+        padding: 12px 4px 8px;
+        min-height: 290px;
     }
 
     .pie-chart {
-        width: clamp(150px, 14vw, 190px);
-        height: clamp(150px, 14vw, 190px);
+        width: clamp(170px, 15vw, 220px);
+        height: clamp(170px, 15vw, 220px);
         flex-shrink: 0;
         border-radius: 50%;
         background: {{ $departmentGradient }};
@@ -376,9 +397,10 @@
     }
 
     .department-legend {
-        display: flex;
-        flex-direction: column;
-        gap: 15px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: center;
+        gap: 16px 22px;
         width: 100%;
     }
 
@@ -461,11 +483,41 @@
             grid-template-columns: 180px minmax(0, 1fr);
             align-items: center;
             gap: 28px;
+            min-height: 0;
         }
 
         .department-legend {
             gap: 17px;
         }
+    }
+
+    @media (min-width: 1101px) {
+        .statistics-page { min-height: calc(100svh - 18px); padding-top: 24px; padding-bottom: 24px; display: flex; flex-direction: column; }
+        .statistics-header { margin-bottom: 24px; }
+        .summary-cards { gap: 15px; margin-bottom: 22px; }
+        .summary-card { min-height: 118px; padding: 18px 20px; }
+        .statistics-chart-grid { gap: 20px; flex: 1; align-items: stretch; }
+        .chart-card { padding: clamp(20px, 1.8vw, 28px); }
+        .department-content { min-height: 330px; grid-template-columns: minmax(190px, .75fr) minmax(0, 1.25fr); gap: 24px; }
+        .pie-chart { width: clamp(185px, 15vw, 230px); height: clamp(185px, 15vw, 230px); }
+        .chart-plot { height: clamp(220px, 24vh, 285px); }
+        .chart-card-header { margin-bottom: 22px; }
+        .department-legend { gap: 18px 20px; }
+        .legend-item { font-size: 13px; gap: 11px; }
+    }
+
+    @media (min-width: 1101px) and (max-height: 820px) {
+        .statistics-page { min-height: 0; padding-top: 16px; padding-bottom: 14px; }
+        .statistics-header { margin-bottom: 14px; }
+        .summary-cards { margin-bottom: 14px; }
+        .summary-card { min-height: 96px; padding: 13px 16px; }
+        .statistics-chart-grid { gap: 14px; }
+        .chart-card { padding: 16px; }
+        .chart-card-header { margin-bottom: 12px; }
+        .chart-plot { height: clamp(165px, 21vh, 215px); }
+        .department-content { min-height: 245px; grid-template-columns: minmax(145px, .65fr) minmax(0, 1.35fr); gap: 14px; }
+        .pie-chart { width: clamp(150px, 12vw, 180px); height: clamp(150px, 12vw, 180px); }
+        .department-legend { gap: 12px 14px; }
     }
 
     @media (max-width: 600px) {
@@ -530,9 +582,11 @@
             grid-template-columns: 1fr;
             justify-items: center;
             gap: 24px;
+            min-height: 0;
         }
 
         .department-legend {
+            grid-template-columns: 1fr;
             gap: 14px;
         }
 
@@ -571,6 +625,84 @@
             font-size: 9px;
         }
     }
+
+
+    /* Desktop viewport fit and department legend repair */
+    @media (min-width: 1101px) {
+        .statistics-page {
+            height: 100vh;
+            height: 100svh;
+            min-height: 0;
+            overflow: hidden;
+            padding: 22px clamp(24px, 2.7vw, 42px) 20px;
+        }
+
+        .statistics-header { flex: 0 0 auto; margin-bottom: 18px; }
+        .summary-cards { flex: 0 0 auto; margin-bottom: 18px; }
+        .statistics-chart-grid {
+            flex: 1 1 auto;
+            min-height: 0;
+            grid-template-columns: minmax(0, 1.55fr) minmax(390px, 1fr);
+            align-items: stretch;
+        }
+        .chart-card {
+            min-height: 0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .attendance-chart { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+        .chart-plot { flex: 1 1 auto; min-height: 150px; height: auto; max-height: 290px; }
+        .empty-chart { flex: 1 1 auto; min-height: 150px; }
+        .chart-footer { flex: 0 0 auto; }
+
+        .department-content {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto minmax(0, 1fr);
+            justify-items: center;
+            align-content: stretch;
+            gap: 14px;
+            padding: 4px 0 0;
+        }
+        .pie-chart {
+            width: clamp(138px, 17vh, 184px);
+            height: clamp(138px, 17vh, 184px);
+        }
+        .department-legend {
+            width: 100%;
+            min-height: 0;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-content: center;
+            gap: 12px 18px;
+        }
+        .legend-item {
+            min-width: 0;
+            grid-template-columns: 10px minmax(0, 1fr) auto;
+            gap: 8px;
+            font-size: 12px;
+        }
+        .legend-name { overflow-wrap: break-word; word-break: normal; }
+        .legend-percent { font-size: 12px; }
+    }
+
+    @media (min-width: 1101px) and (max-height: 760px) {
+        .statistics-page { padding-top: 12px; padding-bottom: 12px; }
+        .statistics-header { margin-bottom: 12px; }
+        .summary-cards { margin-bottom: 12px; }
+        .summary-card { min-height: 86px; padding: 12px 16px; }
+        .summary-value { font-size: 28px; }
+        .summary-description { margin-top: 4px; }
+        .chart-card { padding: 14px; }
+        .chart-card-header { margin-bottom: 10px; }
+        .pie-chart { width: clamp(120px, 16vh, 150px); height: clamp(120px, 16vh, 150px); }
+        .department-content { gap: 8px; }
+        .department-legend { gap: 8px 12px; }
+    }
+
 </style>
 
 <main class="statistics-page">

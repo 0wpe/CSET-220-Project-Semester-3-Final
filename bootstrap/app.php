@@ -19,9 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
 
-        // $middleware->web(append: [
-        //     \App\Http\Middleware\CheckServerBootId::class,
-        // ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\CheckServerBootId::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

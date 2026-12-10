@@ -39,7 +39,13 @@
     .subtitle {
         color: var(--color-muted);
         font-size: 13px;
-        margin-bottom: 22px;
+        margin-bottom: 8px;
+    }
+
+    .required-note {
+        margin: 0 0 22px;
+        color: var(--color-muted);
+        font-size: 11px;
     }
 
     .mode-switch,
@@ -111,6 +117,12 @@
         font-weight: 500;
     }
 
+    .field label.required::after {
+        content: ' *';
+        color: #C65B5B;
+        font-weight: 700;
+    }
+
     .field input,
     .field select {
         width: 100%;
@@ -134,6 +146,36 @@
     .field input::placeholder {
         color: var(--color-muted);
     }
+
+    .field input[type="file"] {
+        padding: 12px;
+    }
+
+    .field input[type="file"] {
+        width: 100%;
+        min-height: 44px;
+        padding: 8px 10px;
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        background: var(--color-surface);
+        color: var(--color-text);
+        font: 12px 'Inter', Arial, sans-serif;
+    }
+
+    .field input[type="file"]::file-selector-button {
+        margin-right: 10px;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 7px;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
+        font: 650 11px 'Inter', Arial, sans-serif;
+        cursor: pointer;
+    }
+
+    .profile-picture-controls { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+    .remove-profile-picture-button { min-height:42px; padding:9px 14px; border:1px solid rgba(198,91,91,.35); border-radius:9px; background:rgba(198,91,91,.08); color:#C65B5B; font:650 12px 'Inter',Arial,sans-serif; cursor:pointer; }
+    .remove-profile-picture-button:hover { background:rgba(198,91,91,.15); }
 
     .field select option {
         background: var(--color-surface);
@@ -236,7 +278,7 @@
 
     @media (min-width: 1100px) {
         .employee-editor {
-            padding: 38px 42px 50px;
+            padding: 38px 42px 30px;
         }
 
         .employee-form-content {
@@ -266,7 +308,7 @@
 
     @media (min-width: 1500px) {
         .employee-editor {
-            padding: 44px 55px 55px;
+            padding: 44px 55px 32px;
         }
 
         .employee-form-content {
@@ -286,6 +328,10 @@
         Keep employee and pay details up to date.
     </p>
 
+    <p class="required-note">
+        Fields marked with <span style="color: #C65B5B; font-weight: 700;">*</span> are required.
+    </p>
+
     <div class="mode-switch">
         <button type="button" id="addMode" onclick="setMode('add')">
             Add employee
@@ -298,7 +344,7 @@
 
     <div class="employee-form-content">
 
-        <form method="POST" action="{{ url('/admin/employees') }}" id="employeeForm">
+        <form method="POST" action="{{ url('/admin/employees') }}" id="employeeForm" enctype="multipart/form-data">
             @csrf
 
             @if(session('success'))
@@ -328,7 +374,7 @@
                 <div class="form-grid">
 
                     <div class="field full" id="employeeSelectField">
-                        <label for="employee_id">Select Employee</label>
+                        <label for="employee_id">Select employee</label>
 
                         <select id="employee_id" name="employee_id" onchange="loadEmployee()">
                             <option value="">Select an employee</option>
@@ -336,12 +382,19 @@
                             @foreach($employees as $employee)
                                 <option
                                     value="{{ $employee->employee_id }}"
+                                    data-first-name="{{ $employee->user->first_name ?? '' }}"
+                                    data-last-name="{{ $employee->user->last_name ?? '' }}"
                                     data-email="{{ $employee->user->email ?? '' }}"
+                                    data-phone="{{ $employee->user->phone_number ?? '' }}"
+                                    data-location="{{ $employee->user->location ?? '' }}"
+                                    data-hire-date="{{ $employee->user->hire_date?->format('Y-m-d') ?? '' }}"
                                     data-department="{{ $employee->department_id }}"
                                     data-designation="{{ $employee->designation }}"
                                     data-pay-type="{{ $employee->pay_type }}"
                                     data-salary="{{ $employee->base_salary }}"
                                     data-hourly="{{ $employee->hourly_rate }}"
+                                    data-annual-leave="{{ $employee->annual_leave_allowance ?? 12 }}"
+                                    data-has-profile-picture="{{ $employee->user->profile_picture ? '1' : '0' }}"
                                     @selected(isset($selectedEmployee) && $selectedEmployee->employee_id == $employee->employee_id)
                                 >
                                     {{ $employee->user->first_name ?? '' }}
@@ -353,22 +406,37 @@
                     </div>
 
                     <div class="field" id="firstNameField">
-                        <label for="first_name">First name</label>
-                        <input type="text" id="first_name" name="first_name">
+                        <label class="required" for="first_name">First name</label>
+                        <input type="text" id="first_name" name="first_name" required>
                     </div>
 
                     <div class="field" id="lastNameField">
-                        <label for="last_name">Last name</label>
-                        <input type="text" id="last_name" name="last_name">
+                        <label class="required" for="last_name">Last name</label>
+                        <input type="text" id="last_name" name="last_name" required>
                     </div>
 
                     <div class="field full">
-                        <label for="email">Work email</label>
-                        <input type="email" id="email" name="email" required>
+                        <label class="required" for="email">Work email</label>
+                        <input type="email" id="email" name="email" required autocomplete="off">
                     </div>
 
-                    <div class="field" id="passwordField">
-                        <label for="password">New Password</label>
+                    <div class="field">
+                        <label for="phone_number">Phone number</label>
+                        <input type="tel" id="phone_number" name="phone_number" placeholder="Enter phone number">
+                    </div>
+
+                    <div class="field">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" name="location" placeholder="City, State">
+                    </div>
+
+                    <div class="field">
+                        <label for="hire_date">Hire date</label>
+                        <input type="date" id="hire_date" name="hire_date">
+                    </div>
+
+                    <div class="field" id="passwordField" style="display: none;">
+                        <label for="password">New password (optional)</label>
                         <input
                             type="password"
                             id="password"
@@ -378,8 +446,8 @@
                         >
                     </div>
 
-                    <div class="field" id="passwordConfirmField">
-                        <label for="password_confirmation">Confirm Password</label>
+                    <div class="field" id="passwordConfirmField" style="display: none;">
+                        <label for="password_confirmation">Confirm password</label>
                         <input
                             type="password"
                             id="password_confirmation"
@@ -389,6 +457,20 @@
                         >
                     </div>
 
+                    <div class="field full" id="profilePictureField">
+                        <label for="profile_picture">Employee profile picture</label>
+
+                        <div class="profile-picture-controls">
+                            <input type="file" id="profile_picture" name="profile_picture" accept="image/jpeg,image/png,image/jpg,image/webp">
+                            <input type="hidden" id="remove_profile_picture" name="remove_profile_picture" value="0">
+                            <button type="button" class="remove-profile-picture-button" id="removeProfilePictureButton" onclick="removeSelectedEmployeePicture()" style="display:none;">Remove picture</button>
+                        </div>
+
+                        <small id="profilePictureStatus" style="color: var(--color-muted);">
+                            You can upload a profile picture when creating the employee.
+                        </small>
+
+                    </div>
                 </div>
 
             </section>
@@ -400,7 +482,7 @@
                 <div class="form-grid">
 
                     <div class="field">
-                        <label for="department">Department</label>
+                        <label class="required" for="department">Department</label>
 
                         <select id="department" name="department_id" required>
                             <option value="">Select Department</option>
@@ -414,35 +496,19 @@
                     </div>
 
                     <div class="field">
-                        <label for="designation">Designation</label>
-
-                        <select id="designation" name="designation" required>
-                            <option value="">Select designation</option>
-                            <option value="Manager">Manager</option>
-                            <option value="HR Specialist">HR Specialist</option>
-                            <option value="Accountant">Accountant</option>
-                            <option value="Software Developer">Software Developer</option>
-                            <option value="IT Support Specialist">IT Support Specialist</option>
-                            <option value="Sales Associate">Sales Associate</option>
-                            <option value="Marketing Specialist">Marketing Specialist</option>
-                            <option value="Customer Service Representative">Customer Service Representative</option>
-                            <option value="Administrative Assistant">Administrative Assistant</option>
-                            <option value="Other">Other</option>
-                        </select>
+                        <label class="required" for="designation">Designation</label>
+                        <input
+                            type="text"
+                            id="designation"
+                            name="designation"
+                            placeholder="Enter job title"
+                            maxlength="255"
+                            required
+                        >
                     </div>
 
                     <div class="field full">
-                        <label for="manager">Manager</label>
-                        <select id="manager">
-                            <option>Alex Morgan</option>
-                            <option>Leah Chen</option>
-                            <option>Noah Williams</option>
-                            <option>Sofia Patel</option>
-                        </select>
-                    </div>
-
-                    <div class="field full">
-                        <label>Employment type</label>
+                        <label class="required">Employment type</label>
 
                         <input type="hidden" name="pay_type" id="pay_type" value="Salaried">
 
@@ -458,7 +524,7 @@
                     </div>
 
                     <div class="field full">
-                        <label for="salary" id="salaryLabel">Monthly salary (USD)</label>
+                        <label class="required" for="salary" id="salaryLabel">Monthly salary (USD)</label>
                         <input
                             type="number"
                             id="salary"
@@ -467,6 +533,19 @@
                             min="0"
                             step="0.01"
                             required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="annual_leave_allowance">Annual leave allowance (days)</label>
+                        <input
+                            type="number"
+                            id="annual_leave_allowance"
+                            name="annual_leave_allowance"
+                            min="0"
+                            max="999.99"
+                            step="0.01"
+                            value="12"
                         >
                     </div>
 
@@ -507,7 +586,6 @@
 
     function setMode(mode) {
         const isAdd = mode === 'add';
-
         const form = document.getElementById('employeeForm');
         const employeeDropdown = document.getElementById('employee_id');
 
@@ -515,89 +593,94 @@
 
         document.getElementById('addMode').classList.toggle('active', isAdd);
         document.getElementById('editMode').classList.toggle('active', !isAdd);
-
-        document.getElementById('employeeSelectField').style.display =
-            isAdd ? 'none' : 'flex';
-
-        document.getElementById('firstNameField').style.display =
-            isAdd ? 'flex' : 'none';
-
-        document.getElementById('lastNameField').style.display =
-            isAdd ? 'flex' : 'none';
-
-        document.getElementById('first_name').disabled = !isAdd;
-        document.getElementById('last_name').disabled = !isAdd;
-
-        document.getElementById('passwordField').style.display =
-            isAdd ? 'none' : 'flex';
-
-        document.getElementById('passwordConfirmField').style.display =
-            isAdd ? 'none' : 'flex';
-
-        document.getElementById('deleteEmployeeButton').style.display =
-            isAdd ? 'none' : 'block';
+        document.getElementById('employeeSelectField').style.display = isAdd ? 'none' : 'flex';
+        document.getElementById('firstNameField').style.display = 'flex';
+        document.getElementById('lastNameField').style.display = 'flex';
+        document.getElementById('first_name').disabled = false;
+        document.getElementById('last_name').disabled = false;
+        document.getElementById('passwordField').style.display = isAdd ? 'none' : 'flex';
+        document.getElementById('passwordConfirmField').style.display = isAdd ? 'none' : 'flex';
+        document.getElementById('profilePictureField').style.display = 'flex';
+        document.getElementById('removeProfilePictureButton').style.display = 'none';
+        document.getElementById('profile_picture').value = '';
+        document.getElementById('remove_profile_picture').value = '0';
+        document.getElementById('removeProfilePictureButton').style.display = 'none';
+        document.getElementById('deleteEmployeeButton').style.display = isAdd ? 'none' : 'block';
 
         if (isAdd) {
+            document.getElementById('profilePictureStatus').textContent =
+                'You can upload a profile picture when creating the employee.';
             form.action = employeeBaseUrl;
-
             document.getElementById('methodOverride')?.remove();
-
             employeeDropdown.value = '';
 
-            document.getElementById('first_name').value = '';
-            document.getElementById('last_name').value = '';
-            document.getElementById('email').value = '';
-            document.getElementById('designation').value = '';
-            document.getElementById('salary').value = '';
-            document.getElementById('department').value = '';
-            document.getElementById('password').value = '';
-            document.getElementById('password_confirmation').value = '';
+            [
+                'first_name', 'last_name', 'email', 'phone_number', 'location',
+                'hire_date', 'designation', 'salary', 'department', 'password',
+                'password_confirmation'
+            ].forEach(function (id) {
+                const field = document.getElementById(id);
+                if (field) {
+                    field.value = '';
+                }
+            });
 
+            document.getElementById('annual_leave_allowance').value = '12';
             setPayType('salary');
-
-        } else {
-            // Enter edit mode without requiring an employee to be selected.
-            if (employeeDropdown.value) {
-                loadEmployee();
-            } else {
-                form.action = employeeBaseUrl;
-
-                document.getElementById('methodOverride')?.remove();
-
-                document.getElementById('email').value = '';
-                document.getElementById('department').value = '';
-                document.getElementById('designation').value = '';
-                document.getElementById('salary').value = '';
-                document.getElementById('password').value = '';
-                document.getElementById('password_confirmation').value = '';
-
-                document.getElementById('deleteEmployeeButton').style.display = 'none';
-
-                setPayType('salary');
-            }
+            return;
         }
+
+        if (employeeDropdown.value) {
+            loadEmployee();
+            return;
+        }
+
+        form.action = employeeBaseUrl;
+        document.getElementById('methodOverride')?.remove();
+        document.getElementById('deleteEmployeeButton').style.display = 'none';
+
+        [
+            'first_name', 'last_name', 'email', 'phone_number', 'location',
+            'hire_date', 'department', 'designation', 'salary', 'password',
+            'password_confirmation'
+        ].forEach(function (id) {
+            const field = document.getElementById(id);
+            if (field) {
+                field.value = '';
+            }
+        });
+
+        document.getElementById('annual_leave_allowance').value = '12';
+        document.getElementById('profilePictureStatus').textContent = 'Select an employee to manage their profile picture.';
+        setPayType('salary');
     }
 
     function loadEmployee() {
         const dropdown = document.getElementById('employee_id');
         const selected = dropdown.options[dropdown.selectedIndex];
-
         const form = document.getElementById('employeeForm');
 
         if (!dropdown.value) {
             form.action = employeeBaseUrl;
-
             document.getElementById('methodOverride')?.remove();
 
-            document.getElementById('email').value = '';
-            document.getElementById('department').value = '';
-            document.getElementById('designation').value = '';
-            document.getElementById('salary').value = '';
-            document.getElementById('password').value = '';
-            document.getElementById('password_confirmation').value = '';
+            [
+                'first_name', 'last_name', 'email', 'phone_number', 'location',
+                'hire_date', 'department', 'designation', 'salary', 'password',
+                'password_confirmation'
+            ].forEach(function (id) {
+                const field = document.getElementById(id);
+                if (field) {
+                    field.value = '';
+                }
+            });
 
+            document.getElementById('annual_leave_allowance').value = '12';
+            document.getElementById('profile_picture').value = '';
+            document.getElementById('remove_profile_picture').value = '0';
+            document.getElementById('removeProfilePictureButton').style.display = 'none';
+            document.getElementById('profilePictureStatus').textContent = 'Select an employee to manage their profile picture.';
             document.getElementById('deleteEmployeeButton').style.display = 'none';
-
             return;
         }
 
@@ -612,25 +695,39 @@
             form.appendChild(methodInput);
         }
 
-        document.getElementById('email').value =
-            selected.dataset.email || '';
-
-        document.getElementById('department').value =
-            selected.dataset.department || '';
-
-        document.getElementById('designation').value =
-            selected.dataset.designation || '';
+        document.getElementById('first_name').value = selected.dataset.firstName || '';
+        document.getElementById('last_name').value = selected.dataset.lastName || '';
+        document.getElementById('email').value = selected.dataset.email || '';
+        document.getElementById('phone_number').value = selected.dataset.phone || '';
+        document.getElementById('location').value = selected.dataset.location || '';
+        document.getElementById('hire_date').value = selected.dataset.hireDate || '';
+        document.getElementById('department').value = selected.dataset.department || '';
+        document.getElementById('designation').value = selected.dataset.designation || '';
+        document.getElementById('annual_leave_allowance').value = selected.dataset.annualLeave || '12';
 
         const payType = (selected.dataset.payType || '').toLowerCase();
-
         setPayType(payType === 'hourly' ? 'hourly' : 'salary');
 
-        document.getElementById('salary').value =
-            payType === 'hourly'
-                ? selected.dataset.hourly || ''
-                : selected.dataset.salary || '';
+        document.getElementById('salary').value = payType === 'hourly'
+            ? selected.dataset.hourly || ''
+            : selected.dataset.salary || '';
 
+        document.getElementById('profile_picture').value = '';
+        document.getElementById('remove_profile_picture').value = '0';
+
+        const employeeHasProfilePicture = selected.dataset.hasProfilePicture === '1';
+        document.getElementById('profilePictureStatus').textContent = employeeHasProfilePicture
+            ? 'This employee currently has a profile picture. Upload a new image to replace it.'
+            : 'This employee does not currently have a profile picture.';
+        document.getElementById('removeProfilePictureButton').style.display = employeeHasProfilePicture ? 'inline-flex' : 'none';
         document.getElementById('deleteEmployeeButton').style.display = 'block';
+    }
+
+    function removeSelectedEmployeePicture() {
+        if (!confirm("Remove this employee's profile picture?")) return;
+        document.getElementById('remove_profile_picture').value = '1';
+        document.getElementById('profile_picture').value = '';
+        document.getElementById('profilePictureStatus').textContent = 'The profile picture will be removed when you save changes.';
     }
 
     function setPayType(type) {
@@ -654,6 +751,8 @@
 
         document.getElementById('salary').name =
             type === 'hourly' ? 'hourly_rate' : 'base_salary';
+
+        document.getElementById('salary').required = true;
     }
 
     function deleteEmployee() {

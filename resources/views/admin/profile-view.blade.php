@@ -291,9 +291,19 @@
     }
 
     .form-group input[type="file"] {
-        padding: 8px;
-        background: var(--color-surface-alt);
+        width:100%; max-width:100%; min-height:44px; padding:9px 11px;
+        border:1px solid var(--color-border); border-radius:10px;
+        background:var(--color-surface); color:var(--color-text);
+        font:12px 'Inter',Arial,sans-serif;
     }
+    .form-group input[type="file"]::file-selector-button {
+        margin-right:10px; padding:8px 12px; border:0; border-radius:7px;
+        background:var(--color-surface-alt); color:var(--color-primary);
+        font:650 11px 'Inter',Arial,sans-serif; cursor:pointer;
+    }
+    .picture-controls { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+    .remove-picture-button { min-height:40px; padding:9px 14px; border:1px solid rgba(198,91,91,.35); border-radius:9px; background:rgba(198,91,91,.08); color:#C65B5B; font:650 12px 'Inter',Arial,sans-serif; cursor:pointer; }
+    .remove-picture-button:hover { background:rgba(198,91,91,.15); }
 
     .current-picture {
         display: flex;
@@ -801,6 +811,7 @@
 
             @csrf
             @method('PUT')
+            <input type="hidden" name="remove_profile_picture" id="remove_profile_picture" value="0">
 
             <h2 class="edit-form-heading">Edit profile information</h2>
 
@@ -885,12 +896,12 @@
                     </div>
                 @endif
 
-                <input
-                    type="file"
-                    id="profile_picture"
-                    name="profile_picture"
-                    accept="image/jpeg,image/png,image/jpg,image/webp"
-                >
+                <div class="picture-controls">
+                    <input type="file" id="profile_picture" name="profile_picture" accept="image/jpeg,image/png,image/jpg,image/webp">
+                    @if($admin->user->profile_picture)
+                        <button type="button" class="remove-picture-button" onclick="removeAdminProfilePicture()">Remove picture</button>
+                    @endif
+                </div>
 
             </div>
 
@@ -1028,16 +1039,6 @@
 
                 </div>
 
-                <div class="leave-balance">
-
-                    <span>Employee leave tracking</span>
-
-                    <span class="leave-days">
-                        Not applicable
-                    </span>
-
-                </div>
-
             </div>
 
         </section>
@@ -1093,27 +1094,18 @@
 
         </section>
 
-        <section class="profile-section">
-
-            <h2 class="section-heading">
-                Leave information
-            </h2>
-
-            <div class="upcoming-leave-card">
-
-                <span class="upcoming-leave-date">
-                    No admin leave records available
-                </span>
-
-            </div>
-
-        </section>
-
     </div>
 
 </main>
 
 <script>
+    function removeAdminProfilePicture() {
+        if (!confirm('Are you sure you want to remove your profile picture?')) return;
+        document.getElementById('remove_profile_picture').value = '1';
+        document.getElementById('profile_picture').value = '';
+        document.querySelector('.edit-profile-form').requestSubmit();
+    }
+
     function toggleEditProfile() {
         const editSection = document.getElementById('editProfileSection');
         const editButton = document.getElementById('editProfileButton');

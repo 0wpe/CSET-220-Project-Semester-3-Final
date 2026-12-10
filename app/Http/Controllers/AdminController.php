@@ -84,178 +84,247 @@ class AdminController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'first_name' => 'required|string|max:100',
-            'last_name' => 'required|string|max:100',
-            'email' => 'required|email|unique:users,email',
-            'department_id' => 'required|exists:departments,department_id',
-            'designation' => 'nullable|string|max:255',
-            'base_salary' => 'nullable|numeric|min:0',
-            'hourly_rate' => 'nullable|numeric|min:0',
-            'pay_type' => 'required|in:Hourly,Salaried',
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone_number' => ['nullable', 'string', 'max:20'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'hire_date' => ['nullable', 'date'],
+            'profile_picture' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'department_id' => ['required', 'exists:departments,department_id'],
+            'designation' => ['required', 'string', 'max:255'],
+            'base_salary' => ['nullable', 'required_if:pay_type,Salaried', 'numeric', 'min:0'],
+            'hourly_rate' => ['nullable', 'required_if:pay_type,Hourly', 'numeric', 'min:0'],
+            'pay_type' => ['required', 'in:Hourly,Salaried'],
+            'annual_leave_allowance' => ['nullable', 'numeric', 'min:0', 'max:999.99'],
         ]);
 
         $temporaryPassword = Str::random(12);
+        $profilePicture = $request->file('profile_picture')?->store('profile-pictures', 'public');
 
-        DB::transaction(function () use ($validatedData, $temporaryPassword) {
+        try {
+            DB::transaction(function () use ($validatedData, $temporaryPassword, $profilePicture) {
+                $user = User::create([
+                    'first_name' => $validatedData['first_name'],
+                    'last_name' => $validatedData['last_name'],
+                    'email' => $validatedData['email'],
+                    'password' => Hash::make($temporaryPassword),
+                    'phone_number' => $validatedData['phone_number'] ?? null,
+                    'location' => $validatedData['location'] ?? null,
+                    'hire_date' => $validatedData['hire_date'] ?? null,
+                    'profile_picture' => $profilePicture,
+                    'role' => 'Employee',
+                ]);
 
-            $user = User::create([
-                'first_name' => $validatedData['first_name'],
-                'last_name' => $validatedData['last_name'],
-                'email' => $validatedData['email'],
-                'password' => Hash::make($temporaryPassword),
-                'role' => 'employee',
-            ]);
+                Employee::create([
+                    'user_id' => $user->user_id,
+                    'department_id' => $validatedData['department_id'],
+                    'designation' => $validatedData['designation'],
+                    'base_salary' => $validatedData['pay_type'] === 'Salaried'
+                        ? $validatedData['base_salary']
+                        : 0,
+                    'hourly_rate' => $validatedData['pay_type'] === 'Hourly'
+                        ? $validatedData['hourly_rate']
+                        : 0,
+                    'pay_type' => $validatedData['pay_type'],
+                    'annual_leave_allowance' => $validatedData['annual_leave_allowance'] ?? 12,
+                ]);
+            });
+        } catch (\Throwable $exception) {
+            if ($profilePicture) {
+                Storage::disk('public')->delete($profilePicture);
+            }
 
-            Employee::create([
-                'user_id' => $user->user_id,
-                'department_id' => $validatedData['department_id'],
-                'designation' => $validatedData['designation'] ?? null,
-                'base_salary' => $validatedData['base_salary'] ?? 0,
-                'hourly_rate' => $validatedData['hourly_rate'] ?? 0,
-                'pay_type' => $validatedData['pay_type'],
-            ]);
-
-        });
+            throw $exception;
+        }
 
         return redirect()->back()
             ->with('success', 'Employee added successfully.')
             ->with('temporaryPassword', $temporaryPassword);
     }
 
-
-
-
     public function update(Request $request, $id)
     {
         $employee = Employee::with('user')->findOrFail($id);
 
         $validatedData = $request->validate([
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
             'email' => [
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore(
-                    $employee->user_id,
-                    'user_id'
-                ),
+                Rule::unique('users', 'email')->ignore($employee->user_id, 'user_id'),
             ],
-            'department_id' => 'required|exists:departments,department_id',
-            'designation' => 'nullable|string|max:255',
-            'base_salary' => 'nullable|numeric|min:0',
-            'hourly_rate' => 'nullable|numeric|min:0',
-            'pay_type' => 'required|in:Hourly,Salaried',
-            'password' => 'nullable|string|min:8|confirmed',
+            'phone_number' => ['nullable', 'string', 'max:20'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'hire_date' => ['nullable', 'date'],
+            'department_id' => ['required', 'exists:departments,department_id'],
+            'designation' => ['required', 'string', 'max:255'],
+            'base_salary' => ['nullable', 'required_if:pay_type,Salaried', 'numeric', 'min:0'],
+            'hourly_rate' => ['nullable', 'required_if:pay_type,Hourly', 'numeric', 'min:0'],
+            'pay_type' => ['required', 'in:Hourly,Salaried'],
+            'annual_leave_allowance' => ['nullable', 'numeric', 'min:0', 'max:999.99'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'profile_picture' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
+            'remove_profile_picture' => ['nullable', 'boolean'],
         ]);
 
-        $user = Auth::user();
+        $admin = Admin::where('user_id', Auth::user()->user_id)->firstOrFail();
+        $oldProfilePicture = $employee->user->profile_picture;
+        $newProfilePicture = $oldProfilePicture;
 
-        $admin = Admin::where('user_id', $user->user_id)->firstOrFail();
+        if ($request->hasFile('profile_picture')) {
+            $newProfilePicture = $request->file('profile_picture')
+                ->store('profile-pictures', 'public');
+        } elseif ($request->boolean('remove_profile_picture')) {
+            $newProfilePicture = null;
+        }
 
-        DB::transaction(function () use ($employee, $validatedData, $admin) {
+        $newPayType = $validatedData['pay_type'];
+        $newBaseSalary = $newPayType === 'Salaried'
+            ? (float) $validatedData['base_salary']
+            : 0.0;
+        $newHourlyRate = $newPayType === 'Hourly'
+            ? (float) $validatedData['hourly_rate']
+            : 0.0;
 
-            $employee->user->update([
-                'email' => $validatedData['email'],
-            ]);
+        $oldPayType = $employee->pay_type;
+        $oldBaseSalary = (float) $employee->base_salary;
+        $oldHourlyRate = (float) $employee->hourly_rate;
+        $payChanged = $oldPayType !== $newPayType
+            || $oldBaseSalary !== $newBaseSalary
+            || $oldHourlyRate !== $newHourlyRate;
 
-            // Leave the existing password unchanged if the field is empty.
-            if (!empty($validatedData['password'])) {
-                $employee->user->update([
-                    'password' => Hash::make($validatedData['password']),
+        try {
+            DB::transaction(function () use (
+                $employee,
+                $validatedData,
+                $admin,
+                $newProfilePicture,
+                $oldProfilePicture,
+                $newPayType,
+                $newBaseSalary,
+                $newHourlyRate,
+                $payChanged,
+                $oldPayType,
+                $oldBaseSalary,
+                $oldHourlyRate
+            ) {
+                $userUpdates = [
+                    'first_name' => $validatedData['first_name'],
+                    'last_name' => $validatedData['last_name'],
+                    'email' => $validatedData['email'],
+                    'phone_number' => $validatedData['phone_number'] ?? null,
+                    'location' => $validatedData['location'] ?? null,
+                    'hire_date' => $validatedData['hire_date'] ?? null,
+                ];
+
+                if ($newProfilePicture !== $oldProfilePicture) {
+                    $userUpdates['profile_picture'] = $newProfilePicture;
+                }
+
+                if (!empty($validatedData['password'])) {
+                    $userUpdates['password'] = Hash::make($validatedData['password']);
+                }
+
+                $employee->user->update($userUpdates);
+
+                $employee->update([
+                    'department_id' => $validatedData['department_id'],
+                    'designation' => $validatedData['designation'],
+                    'base_salary' => $newBaseSalary,
+                    'hourly_rate' => $newHourlyRate,
+                    'pay_type' => $newPayType,
+                    'annual_leave_allowance' => $validatedData['annual_leave_allowance'] ?? 12,
                 ]);
+
+                if ($payChanged) {
+                    PayChangeHistory::create([
+                        'employee_id' => $employee->employee_id,
+                        'old_pay_type' => $oldPayType,
+                        'new_pay_type' => $newPayType,
+                        'old_hourly_rate' => $oldHourlyRate,
+                        'new_hourly_rate' => $newHourlyRate,
+                        'old_base_salary' => $oldBaseSalary,
+                        'new_base_salary' => $newBaseSalary,
+                        'changed_by' => $admin->admin_id,
+                    ]);
+                }
+            });
+        } catch (\Throwable $exception) {
+            if ($newProfilePicture && $newProfilePicture !== $oldProfilePicture) {
+                Storage::disk('public')->delete($newProfilePicture);
             }
 
-            $oldPayType = $employee->pay_type;
-            $oldHourlyRate = $employee->hourly_rate;
-            $oldBaseSalary = $employee->base_salary;
+            throw $exception;
+        }
 
-            $employeeUpdates = [
-                'department_id' => $validatedData['department_id'],
-                'designation' => $validatedData['designation'] ?? null,
-                'pay_type' => $validatedData['pay_type'],
-            ];
-
-            if ($validatedData['pay_type'] === 'Salaried') {
-                $employeeUpdates['base_salary'] =
-                    $validatedData['base_salary'] ?? null;
-            } else {
-                $employeeUpdates['hourly_rate'] =
-                    $validatedData['hourly_rate'] ?? null;
-            }
-
-            $newPayType = $validatedData['pay_type'];
-            $newHourlyRate = $employeeUpdates['hourly_rate'] ?? null;
-            $newBaseSalary = $employeeUpdates['base_salary'] ?? null;
-
-            // Check whether the employee's pay information actually changed.
-            $payChanged =
-                $oldPayType !== $newPayType ||
-                (float) $oldHourlyRate !== (float) ($newHourlyRate ?? 0) ||
-                (float) $oldBaseSalary !== (float) ($newBaseSalary ?? 0);
-
-            $employee->update($employeeUpdates);
-
-            // Record the pay change and identify the admin responsible.
-            if ($payChanged) {
-                PayChangeHistory::create([
-                    'employee_id' => $employee->employee_id,
-                    'old_pay_type' => $oldPayType,
-                    'new_pay_type' => $newPayType,
-                    'old_hourly_rate' => $oldHourlyRate,
-                    'new_hourly_rate' => $newHourlyRate,
-                    'old_base_salary' => $oldBaseSalary,
-                    'new_base_salary' => $newBaseSalary,
-                    'changed_by' => $admin->admin_id,
-                ]);
-            }
-        });
+        if ($oldProfilePicture && $oldProfilePicture !== $newProfilePicture) {
+            Storage::disk('public')->delete($oldProfilePicture);
+        }
 
         return redirect()
             ->back()
             ->with('success', 'Employee updated successfully.');
     }
 
-
     public function updateProfile(Request $request)
     {
         $user = Auth::user();
 
         $validated = $request->validate([
-            'first_name' => 'required|string|max:100',
-            'last_name' => 'required|string|max:100',
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
             'email' => [
                 'required',
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($user->user_id, 'user_id'),
             ],
-            'phone_number' => 'nullable|string|max:20',
-            'location' => 'nullable|string|max:255',
-            'profile_picture' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'password' => 'nullable|string|min:8|confirmed',
+            'phone_number' => ['nullable', 'string', 'max:20'],
+            'location' => ['nullable', 'string', 'max:255'],
+            'profile_picture' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_profile_picture' => ['nullable', 'boolean'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ]);
 
-        $profilePicture = $user->profile_picture;
+        $oldProfilePicture = $user->profile_picture;
+        $newProfilePicture = $oldProfilePicture;
 
         if ($request->hasFile('profile_picture')) {
-            if ($profilePicture) {
-                Storage::disk('public')->delete($profilePicture);
-            }
-
-            $profilePicture = $request->file('profile_picture')
+            $newProfilePicture = $request->file('profile_picture')
                 ->store('profile-pictures', 'public');
+        } elseif ($request->boolean('remove_profile_picture')) {
+            $newProfilePicture = null;
         }
 
-        DB::table('users')
-            ->where('user_id', $user->user_id)
-            ->update([
-                'first_name' => $validated['first_name'],
-                'last_name' => $validated['last_name'],
-                'email' => $validated['email'],
-                'phone_number' => $validated['phone_number'] ?? null,
-                'location' => $validated['location'] ?? null,
-                'profile_picture' => $profilePicture,
-                'password' => 'nullable|string|min:8|confirmed',
-            ]);
+        $userUpdates = [
+            'first_name' => $validated['first_name'],
+            'last_name' => $validated['last_name'],
+            'email' => $validated['email'],
+            'phone_number' => $validated['phone_number'] ?? null,
+            'location' => $validated['location'] ?? null,
+            'profile_picture' => $newProfilePicture,
+        ];
+
+        if (!empty($validated['password'])) {
+            $userUpdates['password'] = Hash::make($validated['password']);
+        }
+
+        try {
+            $user->update($userUpdates);
+        } catch (\Throwable $exception) {
+            if ($newProfilePicture && $newProfilePicture !== $oldProfilePicture) {
+                Storage::disk('public')->delete($newProfilePicture);
+            }
+
+            throw $exception;
+        }
+
+        if ($oldProfilePicture && $oldProfilePicture !== $newProfilePicture) {
+            Storage::disk('public')->delete($oldProfilePicture);
+        }
 
         return redirect()
             ->route('admin.profile')
@@ -265,6 +334,7 @@ class AdminController extends Controller
     public function destroy($id)
     {
         $employee = Employee::with('user')->findOrFail($id);
+        $profilePicture = $employee->user->profile_picture;
 
         DB::transaction(function () use ($employee) {
 
@@ -294,6 +364,10 @@ class AdminController extends Controller
 
             User::where('user_id', $userId)->delete();
         });
+
+        if ($profilePicture) {
+            Storage::disk('public')->delete($profilePicture);
+        }
 
         return redirect()->back()->with('success', 'Employee permanently deleted.');
     }

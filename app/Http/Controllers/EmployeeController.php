@@ -359,40 +359,91 @@ class EmployeeController extends Controller
         $validatedData = $request->validate([
             'first_name' => 'required|string|max:100',
             'last_name' => 'required|string|max:100',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->user_id . ',user_id',
             'phone_number' => 'nullable|string|max:20',
             'location' => 'nullable|string|max:255',
             'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'remove_profile_picture' => 'nullable|boolean',
         ]);
 
         $updateData = [
             'first_name' => $validatedData['first_name'],
             'last_name' => $validatedData['last_name'],
-            'email' => $validatedData['email'],
             'phone_number' => $validatedData['phone_number'] ?? null,
             'location' => $validatedData['location'] ?? null,
         ];
+
+        $oldProfilePicture = $user->profile_picture;
 
         if ($request->hasFile('profile_picture')) {
             $newPicturePath = $request->file('profile_picture')
                 ->store('profile-pictures', 'public');
 
-            if ($user->profile_picture) {
-                Storage::disk('public')->delete($user->profile_picture);
-            }
-
             $updateData['profile_picture'] = $newPicturePath;
+        } elseif ($request->boolean('remove_profile_picture')) {
+            $updateData['profile_picture'] = null;
         }
 
         DB::table('users')
             ->where('user_id', $user->user_id)
             ->update($updateData);
 
+        if (
+            ($request->hasFile('profile_picture') || $request->boolean('remove_profile_picture'))
+            && $oldProfilePicture
+        ) {
+            Storage::disk('public')->delete($oldProfilePicture);
+        }
+
         return redirect('/employee/profile')
             ->with('success', 'Profile updated successfully.');
     }
 
-    public function timeEntry()
+    public function removeProfilePicture()
+    {
+        $user = Auth::user();
+
+        if (!$user->profile_picture) {
+            return redirect('/employee/profile')
+                ->with('error', 'You do not currently have a profile picture.');
+        }
+
+        $oldProfilePicture = $user->profile_picture;
+
+        $user->update([
+            'profile_picture' => null,
+        ]);
+
+        Storage::disk('public')->delete($oldProfilePicture);
+
+        return redirect('/employee/profile')
+            ->with('success', 'Profile picture removed successfully.');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $validatedData = $request->validateWithBag('password', [
+            'current_password' => ['required', 'current_password'],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+                'different:current_password',
+            ],
+        ]);
+
+        $user = Auth::user();
+
+        // The User model's hashed cast securely hashes this new password.
+        $user->update([
+            'password' => $validatedData['password'],
+        ]);
+
+        return redirect('/employee/profile')
+            ->with('success', 'Password updated successfully.');
+    }
+
+        public function timeEntry()
     {
         $employee = Employee::where('user_id', Auth::id())
             ->firstOrFail();
@@ -834,7 +885,7 @@ class EmployeeController extends Controller
 
         DB::transaction(function () use ($validatedData, $temporaryPassword) {
             $user = User::create([
-                'first_name' => $validatedData['first_name'],
+                    'first_name' => $validatedData['first_name'],
                 'last_name' => $validatedData['last_name'],
                 'email' => $validatedData['email'],
                 'password' => Hash::make($temporaryPassword),

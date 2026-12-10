@@ -10,7 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 class CheckServerBootId
 {
     /**
-     * Handle an incoming request.
+     * Log out authenticated users whose sessions belong to an older
+     * application-server process.
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -18,7 +19,7 @@ class CheckServerBootId
             $savedBootId = $request->session()->get('server_boot_id');
             $currentBootId = app('server.boot_id');
 
-            if ($savedBootId !== $currentBootId) {
+            if (!is_string($savedBootId) || !hash_equals($currentBootId, $savedBootId)) {
                 Auth::logout();
 
                 $request->session()->invalidate();

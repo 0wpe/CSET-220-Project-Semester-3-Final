@@ -63,6 +63,16 @@
         margin-bottom: 20px;
     }
 
+    .error-banner {
+        background: #FFF1F0;
+        color: #B42318;
+        padding: 13px 16px;
+        border: 1px solid #F2C8C5;
+        border-radius: 11px;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
     .profile-layout {
         display: grid;
         grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
@@ -135,6 +145,81 @@
         font-weight: 700;
         border: 3px solid rgba(255, 255, 255, 0.75);
     }
+
+    .profile-page input[type="file"] {
+        max-width: 100%;
+        padding: 9px 11px;
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        background: var(--color-surface);
+        color: var(--color-text);
+        font: 12px 'Inter', Arial, sans-serif;
+    }
+
+    .profile-page input[type="file"]::file-selector-button {
+        margin-right: 10px;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 7px;
+        background: var(--color-surface-alt);
+        color: var(--color-primary);
+        font: 650 11px 'Inter', Arial, sans-serif;
+        cursor: pointer;
+    }
+
+
+    .remove-picture-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        margin-top: 0;
+        padding: 9px 15px;
+        border: 1px solid rgba(198,91,91,.35);
+        border-radius: 10px;
+        background: rgba(198,91,91,.08);
+        color: #C65B5B;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: background .2s ease, transform .2s ease, border-color .2s ease;
+    }
+
+    .remove-picture-button:hover {
+        background: rgba(198,91,91,.15);
+        border-color: rgba(198,91,91,.55);
+        transform: translateY(-1px);
+    }
+
+    .remove-picture-button:focus-visible {
+        outline: 3px solid rgba(198,91,91,.25);
+        outline-offset: 3px;
+    }
+
+    .profile-upload-control {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 10px 15px;
+        border: 1px solid var(--color-primary);
+        border-radius: 10px;
+        background: var(--color-primary);
+        color: #FFFFFF;
+        font: 650 12px/1.2 'Inter', Arial, sans-serif;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .profile-upload-control:hover {
+        background: var(--color-primary-dark);
+        border-color: var(--color-primary-dark);
+        transform: translateY(-1px);
+    }
+
+    .profile-upload-control input { display: none; }
 
     .identity-text {
         min-width: 0;
@@ -677,6 +762,12 @@
         </div>
     @endif
 
+    @if(session('error'))
+        <div class="error-banner">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="profile-layout">
 
         <div class="profile-main-column">
@@ -824,6 +915,7 @@
 
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="remove_profile_picture" id="remove_profile_picture" value="0">
 
                 <div class="form-heading">
 
@@ -841,12 +933,12 @@
                         Profile picture
                     </label>
 
-                    <input
-                        type="file"
-                        id="profile_picture"
-                        name="profile_picture"
-                        accept="image/jpeg,image/png,image/jpg,image/webp"
-                    >
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <input type="file" id="profile_picture" name="profile_picture" accept="image/jpeg,image/png,image/jpg,image/webp">
+                        @if($employee->user->profile_picture)
+                            <button type="button" class="remove-picture-button" onclick="removeEmployeeProfilePicture()">Remove picture</button>
+                        @endif
+                    </div>
 
                     <p class="form-help">
                         Accepted formats: JPG, PNG, or WEBP. Maximum size: 2 MB.
@@ -908,23 +1000,20 @@
 
                     <div class="form-group">
 
-                        <label for="email">
+                        <label for="work_email">
                             Work email
                         </label>
 
                         <input
                             type="email"
-                            id="email"
-                            name="email"
-                            value="{{ old('email', $employee->user->email) }}"
-                            required
+                            id="work_email"
+                            value="{{ $employee->user->email }}"
+                            disabled
                         >
 
-                        @error('email')
-                            <div class="error-message">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                        <p class="form-help">
+                            Only an administrator can change your work email address.
+                        </p>
 
                     </div>
 
@@ -1068,6 +1157,76 @@
 
             </section>
 
+            <!-- Password management -->
+
+            <div class="section-heading">
+                <h2>Password</h2>
+            </div>
+
+            <section class="appearance-card">
+
+                <h3>Change your password</h3>
+
+                <p>
+                    Enter your current password and choose a new password for your account.
+                </p>
+
+                @if($errors->password->any())
+                    <div class="error-message" style="margin-bottom: 14px;">
+                        @foreach($errors->password->all() as $error)
+                            <div>{{ $error }}</div>
+                        @endforeach
+                    </div>
+                @endif
+
+                <form
+                    method="POST"
+                    action="{{ route('employee.password.update') }}"
+                    class="password-form"
+                >
+                    @csrf
+                    @method('PUT')
+
+                    <div class="form-group">
+                        <label for="current_password">Current password</label>
+                        <input
+                            type="password"
+                            id="current_password"
+                            name="current_password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="new_password">New password</label>
+                        <input
+                            type="password"
+                            id="new_password"
+                            name="password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password_confirmation">Confirm new password</label>
+                        <input
+                            type="password"
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="appearance-save">
+                        Update password
+                    </button>
+                </form>
+
+            </section>
+
             <!-- Appearance preferences -->
 
             <div class="section-heading">
@@ -1137,6 +1296,13 @@
 </main>
 
 <script>
+    function removeEmployeeProfilePicture() {
+        if (!confirm('Are you sure you want to remove your profile picture?')) return;
+        document.getElementById('remove_profile_picture').value = '1';
+        document.getElementById('profile_picture').value = '';
+        document.getElementById('editForm').requestSubmit();
+    }
+
     const editButton = document.getElementById('editButton');
     const cancelButton = document.getElementById('cancelButton');
     const editForm = document.getElementById('editForm');

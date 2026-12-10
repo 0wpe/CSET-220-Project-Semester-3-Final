@@ -746,6 +746,19 @@
         }
     }
 
+    /* Desktop fit: reduce vertical spacing so the dashboard uses the viewport efficiently. */
+    @media (min-width: 1100px) and (max-height: 950px) {
+        main.employee-dashboard { min-height: 0; }
+        .employee-dashboard { padding-top: 22px; padding-bottom: 8px; }
+        .dashboard-header { margin-bottom: 18px; }
+        .shift-card { min-height: 190px; margin-bottom: 18px; padding: 24px; }
+        .dashboard-content-grid { gap: 18px; }
+        .dashboard-main-column, .dashboard-side-column { gap: 18px; }
+        .summary-card { min-height: 125px; padding: 17px; }
+        .upcoming-panel { min-height: 160px; padding: 18px; }
+        .action-link { min-height: 58px; padding: 11px 14px; }
+    }
+
     /* Wide desktop */
 
     @media (min-width: 1500px) {
