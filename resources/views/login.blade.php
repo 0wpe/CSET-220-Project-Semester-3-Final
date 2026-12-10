@@ -277,33 +277,6 @@
         transform: translateY(-1px);
     }
 
-    /* Account guidance */
-
-    .access-guidance {
-        width: 100%;
-        max-width: 440px;
-        margin-top: 17px;
-        padding: 16px 18px;
-        background: var(--color-surface-alt);
-        border: 1px solid var(--color-border);
-        border-radius: 12px;
-        text-align: center;
-    }
-
-    .guidance-title {
-        color: var(--color-primary);
-        font-size: 12px;
-        font-weight: 700;
-        margin-bottom: 5px;
-    }
-
-    .guidance-text {
-        color: var(--color-text);
-        font-size: 12px;
-        line-height: 1.6;
-        overflow-wrap: break-word;
-    }
-
     .login-footer {
         width: 100%;
         max-width: 440px;
@@ -318,11 +291,28 @@
 
     @media (min-width: 900px) {
 
+        html,
+        body.login-layout {
+            height: 100%;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        body.login-layout > main.login-page {
+            width: 100%;
+            height: 100vh;
+            height: 100svh;
+            min-height: 0;
+            overflow: hidden;
+        }
+
         .login-page {
-            min-height: 100vh;
-            min-height: 100svh;
+            height: 100vh;
+            height: 100svh;
+            min-height: 0;
             padding: 0;
             display: grid;
+            grid-template-rows: minmax(0, 1fr);
             grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
             background: var(--color-background);
         }
@@ -330,9 +320,10 @@
         /* Left welcome panel */
 
         .login-header {
-            min-height: 100%;
+            min-height: 0;
+            height: 100%;
             margin: 0;
-            padding: clamp(45px, 6vw, 100px);
+            padding: clamp(18px, 3vh, 42px) clamp(34px, 5vw, 88px);
             background: var(--login-brand-bg);
             color: var(--login-brand-text);
             display: flex;
@@ -400,9 +391,9 @@
             display: block;
             position: relative;
             z-index: 1;
-            margin-top: 50px;
+            margin-top: clamp(16px, 3vh, 34px);
             max-width: 470px;
-            padding: 25px;
+            padding: clamp(16px, 2vh, 25px);
             border: 1px solid rgba(255, 255, 255, .16);
             background: rgba(255, 255, 255, .08);
             border-radius: 16px;
@@ -431,14 +422,15 @@
             z-index: 1;
             color: var(--login-brand-muted);
             font-size: 11px;
-            margin-top: 45px;
+            margin-top: clamp(12px, 2vh, 24px);
         }
 
         /* Right login panel */
 
         .login-layout {
-            min-height: 100%;
-            padding: 45px clamp(35px, 5vw, 85px);
+            min-height: 0;
+            height: 100%;
+            padding: clamp(12px, 2vh, 26px) clamp(28px, 4vw, 70px);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -448,7 +440,7 @@
 
         .login-card {
             max-width: 480px;
-            padding: clamp(28px, 3vw, 42px);
+            padding: clamp(20px, 2.2vh, 34px);
             border-radius: 20px;
             box-shadow: 0 12px 40px var(--color-shadow);
         }
@@ -460,7 +452,7 @@
 
         .card-description {
             font-size: 13px;
-            margin-bottom: 32px;
+            margin-bottom: clamp(14px, 2.2vh, 25px);
             text-align: left;
         }
 
@@ -488,7 +480,7 @@
         }
 
         .remember-row {
-            margin: 25px 0 28px;
+            margin: clamp(14px, 2vh, 22px) 0 clamp(16px, 2.2vh, 24px);
         }
 
         .remember-label {
@@ -500,26 +492,28 @@
             font-size: 14px;
         }
 
-        .access-guidance {
-            max-width: 480px;
-            margin-top: 20px;
-            padding: 18px 20px;
-            text-align: left;
-        }
-
-        .guidance-title {
-            font-size: 13px;
-        }
-
-        .guidance-text {
-            font-size: 12px;
-        }
-
         .login-footer {
             max-width: 480px;
-            margin-top: 25px;
+            margin-top: clamp(12px, 2vh, 20px);
             text-align: left;
         }
+    }
+
+    @media (min-width: 900px) and (max-height: 760px) {
+        .login-header .eyebrow { margin-bottom: 12px; }
+        .login-header .page-title { font-size: clamp(36px, 4vw, 52px); margin-bottom: 10px; }
+        .login-header .page-subtitle { font-size: 14px; }
+        .welcome-decoration { margin-top: 12px; padding: 13px 15px; }
+        .decoration-text { font-size: 13px; }
+        .login-card { padding: 20px 24px; }
+        .card-title { font-size: 19px; }
+        .card-description { margin-bottom: 14px; }
+        .form-group { margin-bottom: 12px; }
+        .form-input { height: 45px; }
+        .remember-row { margin: 13px 0 15px; }
+        .login-button { height: 46px; }
+        .login-footer { margin-top: 10px; }
+        .welcome-footer { margin-top: 12px; }
     }
 
     /* Extra-wide desktop */
@@ -530,7 +524,7 @@
         }
 
         .login-header {
-            padding: 75px clamp(70px, 8vw, 150px);
+            padding: clamp(28px, 4.2vh, 62px) clamp(45px, 6vw, 110px);
         }
 
         .login-layout {
@@ -555,7 +549,6 @@
             padding: 23px 20px;
         }
 
-        .access-guidance,
         .login-footer {
             max-width: none;
         }
@@ -563,6 +556,18 @@
         .page-title {
             font-size: 27px;
         }
+    }
+    @media (min-width: 900px) and (max-height: 850px) {
+        .login-page { height: 100svh; min-height: 0; }
+        .login-header { padding: 22px 34px; }
+        .login-header .eyebrow { margin-bottom: 13px; }
+        .login-header .page-title { font-size: clamp(36px, 3.5vw, 48px); margin-bottom: 10px; }
+        .login-header .page-subtitle { font-size: 14px; line-height: 1.5; }
+        .welcome-decoration { margin-top: 18px; padding: 17px; }
+        .welcome-footer { margin-top: 18px; }
+        .login-layout { padding: 18px 28px; }
+        .login-card { padding: 22px; }
+        .card-description { margin-bottom: 17px; }
     }
 </style>
 
@@ -617,6 +622,12 @@
             <p class="card-description">
                 Use your company-provided account.
             </p>
+
+            @if (session('error'))
+                <div class="error-alert" role="alert">
+                    {{ session('error') }}
+                </div>
+            @endif
 
             <!-- Display Validation Errors if login fails -->
             @if ($errors->any())
@@ -703,19 +714,6 @@
                 </button>
 
             </form>
-
-        </section>
-
-        <!-- Account Access Guidance -->
-        <section class="access-guidance">
-
-            <div class="guidance-title">
-                Need access?
-            </div>
-
-            <div class="guidance-text">
-                Contact your HR administrator for an account.
-            </div>
 
         </section>
 

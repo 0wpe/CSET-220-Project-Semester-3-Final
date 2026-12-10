@@ -60,9 +60,10 @@
     .schedule-actions {
         display: flex;
         align-items: center;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: 12px;
-        margin-bottom: 24px;
+        margin-bottom: 20px;
+        min-width: 0;
     }
 
     .new-schedule-btn {
@@ -190,7 +191,8 @@
         justify-content: center;
         gap: 5px;
         min-width: 0;
-        min-height: 62px;
+        min-height: 76px;
+        padding: 8px 4px;
         border: 1px solid transparent;
         border-radius: 10px;
         background: var(--color-surface-alt);
@@ -201,20 +203,12 @@
         transition: .15s ease;
     }
 
-    .calendar-day small {
-        color: var(--color-primary);
-        font-size: 9px;
-        font-weight: 550;
-    }
+    .calendar-day small { color:var(--color-primary); font-size:10px; font-weight:650; text-align:center; line-height:1.25; }
+    .calendar-day .day-date { font-size:14px; }
+    .calendar-day .day-summary { display:block; }
 
-    .calendar-day.off {
-        background: var(--color-background);
-        color: var(--color-muted);
-    }
-
-    .calendar-day.off small {
-        color: var(--color-muted);
-    }
+    .calendar-day.no-shifts { background:var(--color-background); color:var(--color-muted); }
+    .calendar-day.no-shifts small { color:var(--color-muted); opacity:.75; }
 
     .calendar-day.selected {
         border-color: var(--color-primary);
@@ -289,12 +283,8 @@
         border-bottom: 1px solid var(--color-border);
     }
 
-    .shift-card-header h3 {
-        margin: 0;
-        color: var(--color-text);
-        font-size: 15px;
-        font-weight: 650;
-    }
+    .shift-card-header h3 { margin:0; color:var(--color-text); font-size:16px; font-weight:700; }
+    .shift-card-header { align-items:flex-start; }
 
     .employee-count {
         color: var(--color-muted);
@@ -567,9 +557,82 @@
         text-decoration: underline;
     }
 
+    .schedule-history-selector {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: min(48%, 480px);
+        max-width: 480px;
+        margin-left: auto;
+        flex: 0 1 480px;
+        min-width: 300px;
+        padding: 13px 15px;
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+        background: var(--color-surface);
+    }
+    .schedule-history-selector label { color: var(--color-muted); font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .schedule-history-selector select {
+        flex: 1; min-width: 0; height: 40px; padding: 0 12px;
+        border: 1px solid var(--color-border); border-radius: 9px;
+        background: var(--color-background); color: var(--color-text);
+        font: 600 12px 'Inter', Arial, sans-serif;
+    }
+    .schedule-history-selector option { background: var(--color-surface); color: var(--color-text); }
+
+    @media (min-width:1100px) {
+        .schedule-page {
+            height: 100vh;
+            height: 100dvh;
+            min-height: 0;
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 28px clamp(28px,3vw,54px) 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .schedule-heading { align-items: flex-start; flex: 0 0 auto; margin-bottom: 18px; }
+        .schedule-actions { flex: 0 0 auto; margin-bottom: 18px; }
+        .calendar-card { padding: 22px; margin-bottom: 0; height: 100%; overflow-y: auto; }
+        .calendar-grid { gap: 8px; }
+        .calendar-day { min-height: 70px; }
+        .schedule-workspace {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: hidden;
+            grid-template-columns: minmax(390px,.92fr) minmax(0,1.08fr);
+            gap: 24px;
+        }
+        .schedule-workspace .calendar-card { position: static; }
+        .schedule-editor-panel { height: 100%; max-height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 12px 0; }
+        .shift-card { padding: 20px; margin-bottom: 14px; }
+        .section-heading { margin-top: 28px; }
+    }
+    .schedule-workspace { display:grid; grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); align-items:stretch; gap:22px; min-height:0; }
+    .schedule-editor-panel { min-width:0; max-height:none; overflow:visible; padding:0; }
+    .schedule-editor-panel .selected-day-heading { margin-top:0; }
+    .schedule-editor-panel .shift-card { margin-bottom:14px; }
+    .calendar-card { min-width:0; }
+    .schedule-actions { align-items:center; }
+
+    /* Keep the desktop page fixed to the viewport; long shift lists scroll inside the editor. */
+    @media (min-width: 1100px) {
+        .schedule-page { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+        .schedule-workspace { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+        .schedule-workspace .calendar-card { height: 100%; margin-bottom: 0; overflow-y: auto; }
+        .schedule-editor-panel { height: 100%; max-height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 12px 0; }
+    }
+
     /* Tablet */
 
     @media (max-width: 900px) {
+        .schedule-workspace { grid-template-columns: minmax(0, 1fr); }
+        .schedule-workspace .calendar-card { position: static; }
+        .schedule-editor-panel { max-height: none; overflow: visible; padding-right: 0; }
+        .schedule-heading { align-items: stretch; flex-direction: column; }
+        .schedule-actions { flex-wrap: wrap; }
+        .schedule-history-selector { margin: 0; width: 100%; max-width: none; min-width: 0; flex-basis: 100%; }
         .schedule-page {
             padding: 25px 22px 35px;
         }
@@ -601,8 +664,12 @@
         .schedule-actions {
             align-items: flex-start;
             flex-direction: column;
+            flex-wrap: nowrap;
             margin-bottom: 19px;
+            width: 100%;
         }
+
+        .schedule-history-selector { width: 100%; max-width: none; flex-basis: auto; }
 
         .calendar-card {
             padding: 14px 11px;
@@ -777,6 +844,7 @@
                 Plan your team’s month, one shift at a time.
             </p>
         </div>
+
     </header>
 
     @if(session('success'))
@@ -821,9 +889,27 @@
             </span>
         @endif
 
+        @if($schedules->isNotEmpty())
+            <div class="schedule-history-selector">
+                <label for="scheduleHistorySelect">Monthly Schedule History</label>
+                <select id="scheduleHistorySelect" onchange="if(this.value){window.location.href=this.value;}">
+                    <option value="">Select a month...</option>
+                    @foreach($schedules as $schedule)
+                        @php $historyMonth = \Carbon\Carbon::parse($schedule->schedule_month); @endphp
+                        <option value="{{ url('/admin/schedule-management') }}?month={{ $historyMonth->format('Y-m') }}"
+                            {{ $historyMonth->format('Y-m') === $month ? 'selected' : '' }}>
+                            {{ $historyMonth->format('F Y') }} · {{ $schedule->status }} · {{ $schedule->shifts_count }} {{ $schedule->shifts_count === 1 ? 'shift' : 'shifts' }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+        @endif
+
     </div>
 
-    <!-- Monthly Calendar -->
+    <!-- Monthly Calendar and Selected Day Workspace -->
+
+    <div class="schedule-workspace">
 
     <div class="calendar-card">
 
@@ -887,22 +973,20 @@
                         ->count();
 
                     $isSelected = $calendarDate === $selectedDate;
-                    $isOff = $dailyShifts->isEmpty();
+                    $dailyShiftCount = $dailyShifts->count();
                 @endphp
 
                 <a
                     href="{{ url('/admin/schedule-management') }}?month={{ $month }}&date={{ $calendarDate }}"
-                    class="calendar-day {{ $isOff ? 'off' : '' }} {{ $isSelected ? 'selected' : '' }}"
+                    class="calendar-day {{ $dailyShiftCount === 0 ? 'no-shifts' : '' }} {{ $isSelected ? 'selected' : '' }}"
                 >
-                    <span>{{ $day }}</span>
-
-                    <small>
-                        @if($dailyShifts->isNotEmpty())
-                            {{ $dailyEmployeeCount }} staff
-                        @else
-                            Off
-                        @endif
-                    </small>
+                    <span class="day-date">{{ $day }}</span>
+                    @if($dailyShiftCount > 0)
+                        <small class="day-summary">
+                            {{ $dailyShiftCount }} {{ $dailyShiftCount === 1 ? 'shift' : 'shifts' }}<br>
+                            {{ $dailyEmployeeCount }} {{ $dailyEmployeeCount === 1 ? 'person' : 'people' }}
+                        </small>
+                    @endif
                 </a>
 
             @endfor
@@ -910,10 +994,12 @@
         </div>
 
         <p class="calendar-note">
-            Select a day to view or edit its assignments.
+            Each day shows the number of shifts and unique employees assigned. Select a day to manage it.
         </p>
 
     </div>
+
+    <section class="schedule-editor-panel">
 
     <!-- Selected Day -->
 
@@ -1263,54 +1349,10 @@
 
     @endif
 
-    <!-- Monthly Schedule History -->
+    </section>
+    </div>
 
-    <h2 class="section-heading">
-        Monthly Schedule History
-    </h2>
 
-    @forelse($schedules as $schedule)
-
-        <div class="history-card">
-
-            <div class="history-info">
-
-                <h3>
-                    {{ \Carbon\Carbon::parse($schedule->schedule_month)->format('F Y') }}
-                </h3>
-
-                <p>
-                    {{ $schedule->shifts_count }}
-                    {{ $schedule->shifts_count === 1 ? 'shift' : 'shifts' }}
-                </p>
-
-            </div>
-
-            <div class="history-meta">
-
-                <span class="history-status {{ strtolower($schedule->status) }}">
-                    {{ $schedule->status }}
-                </span>
-
-                <a
-                    href="{{ url('/admin/schedule-management') }}?month={{ \Carbon\Carbon::parse($schedule->schedule_month)->format('Y-m') }}"
-                    class="view-schedule-btn"
-                >
-                    View
-                </a>
-
-            </div>
-
-        </div>
-
-    @empty
-
-        <div class="empty-state">
-            <strong>No monthly schedules yet</strong>
-            Your monthly schedules will appear here after you create them.
-        </div>
-
-    @endforelse
 
 </main>
 

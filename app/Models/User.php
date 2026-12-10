@@ -18,7 +18,6 @@ class User extends Authenticatable
     public $timestamps = false;
 
     protected $fillable = [
-        'name',
         'first_name',
         'last_name',
         'email',

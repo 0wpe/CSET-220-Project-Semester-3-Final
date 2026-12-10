@@ -105,6 +105,15 @@
             font: inherit;
         }
 
+        select {
+            color-scheme: inherit;
+        }
+
+        select option {
+            background-color: var(--color-surface);
+            color: var(--color-text);
+        }
+
         button {
             cursor: pointer;
         }
@@ -122,7 +131,8 @@
 
         @media (max-width: 767px) {
             main {
-                min-height: calc(100vh - 64px);
+                min-height: calc(100vh - 76px);
+                min-height: calc(100svh - 76px);
             }
         }
     </style>

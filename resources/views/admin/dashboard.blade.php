@@ -302,10 +302,17 @@
         display: flex;
         flex-direction: column;
         gap: 13px;
-        max-height: 520px;
+        width: 100%;
+        height: 390px;
+        max-height: 390px;
         overflow-y: auto;
         overflow-x: hidden;
-        padding-right: 6px;
+        padding: 12px 8px 12px 12px;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 17px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-border) transparent;
     }
 
     .leave-list::-webkit-scrollbar {
@@ -313,7 +320,7 @@
     }
 
     .leave-list::-webkit-scrollbar-thumb {
-        background: #cbd8d2;
+        background: var(--color-border);
         border-radius: 10px;
     }
 
@@ -532,6 +539,12 @@
 
         .leave-card {
             padding: 15px;
+        }
+
+        .leave-list {
+            height: 378px;
+            max-height: 378px;
+            padding: 10px 7px 10px 10px;
         }
     }
 

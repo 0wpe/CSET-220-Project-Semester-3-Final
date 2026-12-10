@@ -31,6 +31,12 @@ Route::middleware(['auth', 'role:Employee'])
         Route::put('/profile', [EmployeeController::class, 'updateProfile'])
             ->name('employee.profile.update');
 
+        Route::delete('/profile/picture', [EmployeeController::class, 'removeProfilePicture'])
+            ->name('employee.profile.picture.destroy');
+
+        Route::put('/password', [EmployeeController::class, 'updatePassword'])
+            ->name('employee.password.update');
+
         Route::get('/time-entry', [EmployeeController::class, 'timeEntry'])
             ->name('employee.time-entry');
 

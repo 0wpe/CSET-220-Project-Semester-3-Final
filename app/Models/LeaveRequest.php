@@ -19,6 +19,7 @@ class LeaveRequest extends Model
         'end_date',
         'status',
         'reviewed_by',
+        'submitted_at',
     ];
 
     protected function casts(): array

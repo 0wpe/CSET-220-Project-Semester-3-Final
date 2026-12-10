@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class EmployeeApiController extends Controller
 {
@@ -312,48 +312,59 @@ class EmployeeApiController extends Controller
         $validated = $request->validate([
             'first_name' => 'sometimes|required|string|max:100',
             'last_name' => 'sometimes|required|string|max:100',
-            'email' => [
-                'sometimes',
-                'required',
-                'email',
-                'max:255',
-                Rule::unique('Users', 'email')->ignore($user->user_id, 'user_id'),
-            ],
             'phone_number' => 'sometimes|nullable|string|max:20',
             'location' => 'sometimes|nullable|string|max:255',
             'profile_picture' => 'sometimes|nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'current_password' => 'required_with:password|string',
             'password' => 'sometimes|nullable|string|min:8|confirmed',
         ]);
 
+        if (
+            !empty($validated['password'])
+            && !Hash::check($validated['current_password'] ?? '', $user->password)
+        ) {
+            throw ValidationException::withMessages([
+                'current_password' => 'The current password is incorrect.',
+            ]);
+        }
+
         $updateData = [];
 
-        foreach (['first_name', 'last_name', 'email', 'phone_number', 'location'] as $field) {
+        foreach (['first_name', 'last_name', 'phone_number', 'location'] as $field) {
             if (array_key_exists($field, $validated)) {
                 $updateData[$field] = $validated[$field];
             }
         }
 
-        if (! empty($validated['password'])) {
+        if (array_key_exists('first_name', $validated) || array_key_exists('last_name', $validated)) {
+            $firstName = $validated['first_name'] ?? $user->first_name;
+            $lastName = $validated['last_name'] ?? $user->last_name;
+            $updateData['name'] = trim($firstName . ' ' . $lastName);
+        }
+
+        if (!empty($validated['password'])) {
             $updateData['password'] = Hash::make($validated['password']);
         }
 
         $oldPicture = $user->profile_picture;
         $hasNewPicture = $request->hasFile('profile_picture');
+        $removePicture = array_key_exists('profile_picture', $validated)
+            && $validated['profile_picture'] === null;
 
         if ($hasNewPicture) {
             $updateData['profile_picture'] = $request->file('profile_picture')
                 ->store('profile-pictures', 'public');
-        } elseif (array_key_exists('profile_picture', $validated) && $validated['profile_picture'] === null) {
+        } elseif ($removePicture) {
             $updateData['profile_picture'] = null;
         }
 
-        if (! empty($updateData)) {
+        if (!empty($updateData)) {
             DB::transaction(function () use ($user, $updateData) {
                 $user->update($updateData);
             });
         }
 
-        if (($hasNewPicture || (array_key_exists('profile_picture', $validated) && $validated['profile_picture'] === null)) && $oldPicture) {
+        if (($hasNewPicture || $removePicture) && $oldPicture) {
             Storage::disk('public')->delete($oldPicture);
         }
 
@@ -366,7 +377,7 @@ class EmployeeApiController extends Controller
         ]);
     }
 
-    /**
+        /**
      * Get today's time entry status, shift assignment, and attendance record.
      */
     public function timeEntry(Request $request): JsonResponse
