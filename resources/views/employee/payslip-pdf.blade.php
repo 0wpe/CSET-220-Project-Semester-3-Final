@@ -158,21 +158,19 @@
         </thead>
 
         <tbody>
-            @if ($employee->pay_type === 'Hourly')
-                <tr>
-                    <td>Regular Hours</td>
-                    <td class="amount">
-                        {{ number_format($payroll->regular_hours ?? 0, 2) }}
-                    </td>
-                </tr>
+            <tr>
+                <td>Regular Hours Worked</td>
+                <td class="amount">
+                    {{ number_format($payroll->regular_hours ?? 0, 2) }}
+                </td>
+            </tr>
 
-                <tr>
-                    <td>Overtime Hours</td>
-                    <td class="amount">
-                        {{ number_format($payroll->overtime_hours ?? 0, 2) }}
-                    </td>
-                </tr>
-            @endif
+            <tr>
+                <td>Overtime Hours Worked</td>
+                <td class="amount">
+                    {{ number_format($payroll->overtime_hours ?? 0, 2) }}
+                </td>
+            </tr>
 
             <tr>
                 <td>Gross Pay</td>

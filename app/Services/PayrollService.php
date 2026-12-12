@@ -39,12 +39,23 @@ class PayrollService
                 $clockOut = $attendance->clock_out instanceof Carbon ? $attendance->clock_out : Carbon::parse($attendance->clock_out);
 
                 // Use absolute value to ensure positive duration
-                $duration = abs($clockOut->diffInMinutes($clockIn));
-                $breakMinutes = (float) ($attendance->break_minutes ?? 0);
-                $breakSeconds = (float) ($attendance->break_seconds ?? 0);
-                $totalBreak = $breakMinutes + ($breakSeconds / 60.0);
-                $workMinutes = (float) ($duration - $totalBreak);
-                $workHours = $workMinutes / 60.0;
+                $durationSeconds = max(
+                    0,
+                    $clockOut->timestamp - $clockIn->timestamp
+                );
+
+                // break_seconds is the precise total when available.
+                // Older records fall back to break_minutes.
+                $totalBreakSeconds = (int) ($attendance->break_seconds ?? 0);
+
+                if ($totalBreakSeconds <= 0) {
+                    $totalBreakSeconds = (int) ($attendance->break_minutes ?? 0) * 60;
+                }
+
+                $workHours = max(
+                    0,
+                    $durationSeconds - $totalBreakSeconds
+                ) / 3600.0;
 
                 if ($workHours > 8.0) {
                     $regularHours += 8.0;
@@ -61,13 +72,12 @@ class PayrollService
         if ($employee->pay_type === 'Hourly') {
             $regularPay = $regularHours * (float) $employee->hourly_rate;
             $overtimePay = $overtimeHours * ((float) $employee->hourly_rate * 1.5);
+            $grossPay = $regularPay + $overtimePay;
         } else {
-            $dailyRate = (float) $employee->base_salary / 20.0;
-            $regularPay = ($regularHours / 8.0) * $dailyRate;
-            $overtimePay = $overtimeHours * ((float) $employee->hourly_rate * 1.5);
+            // Salaried employees' hours are stored on the payslip for
+            // visibility, but do not change their fixed monthly salary.
+            $grossPay = (float) $employee->base_salary / 12.0;
         }
-
-        $grossPay = $regularPay + $overtimePay;
         $deductions = $this->calculateDeductions($employee, $grossPay);
         $netPay = $grossPay - $deductions;
 
