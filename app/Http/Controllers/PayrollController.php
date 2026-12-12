@@ -13,7 +13,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 class PayrollController extends Controller
 {
     // Calculate payable hours for an attendance record
-    public function calculateHours($clockIn, $clockOut, $breakMinutes = 0)
+    public function calculateHours($clockIn, $clockOut, $breakMinutes = 0, $breakSeconds = 0)
     {
         if (!$clockIn || !$clockOut) {
             return 0;
@@ -22,10 +22,17 @@ class PayrollController extends Controller
         $start = Carbon::parse($clockIn);
         $end = Carbon::parse($clockOut);
 
-        $minutesWorked = $start->diffInMinutes($end);
-        $minutesWorked -= $breakMinutes ?? 0;
+        $secondsWorked = max(0, $end->timestamp - $start->timestamp);
 
-        return max(0, $minutesWorked / 60);
+        // Prefer the precise seconds value when it exists. Older records
+        // can fall back to break_minutes.
+        $totalBreakSeconds = (int) $breakSeconds > 0
+            ? (int) $breakSeconds
+            : ((int) $breakMinutes * 60);
+
+        $workedSeconds = max(0, $secondsWorked - $totalBreakSeconds);
+
+        return $workedSeconds / 3600;
     }
 
     // Retrieve complete workweeks overlapping the payroll month
@@ -63,7 +70,8 @@ class PayrollController extends Controller
             $hours = $this->calculateHours(
                 $record->clock_in,
                 $record->clock_out,
-                $record->break_minutes ?? 0
+                $record->break_minutes ?? 0,
+                $record->break_seconds ?? 0
             );
 
             if (!isset($weeklyHours[$weekStart])) {
@@ -117,20 +125,21 @@ class PayrollController extends Controller
         $regularPay = 0;
         $overtimePay = 0;
 
+        // Attendance is tracked for every employee, regardless of pay type.
+        $attendance = $this->getAttendanceForPayroll(
+            $employeeId,
+            $month
+        );
+
+        $hours = $this->calculateMonthlyHours($attendance, $month);
+
+        $regularHours = $hours['regular_hours'];
+        $overtimeHours = $hours['overtime_hours'];
+
         if ($employee->pay_type === 'Hourly') {
             if ($employee->hourly_rate === null) {
                 abort(422, 'Employee hourly rate is missing.');
             }
-
-            $attendance = $this->getAttendanceForPayroll(
-                $employeeId,
-                $month
-            );
-
-            $hours = $this->calculateMonthlyHours($attendance, $month);
-
-            $regularHours = $hours['regular_hours'];
-            $overtimeHours = $hours['overtime_hours'];
 
             $regularPay = $regularHours * $employee->hourly_rate;
 
@@ -144,7 +153,8 @@ class PayrollController extends Controller
                 abort(422, 'Employee base salary is missing.');
             }
 
-            // Salaried employees receive one-twelfth of their annual salary
+            // Salaried employees' hours are recorded for reporting only.
+            // Their monthly pay remains fixed and is not affected by hours.
             $grossPay = $employee->base_salary / 12;
         }
 
