@@ -521,9 +521,9 @@
 
         <a href="{{ route('admin.profile') }}" class="sidebar-profile">
 
-            @if($navUser && $navUser->profile_picture)
+            @if($navUser && $navUser->profile_picture_url)
                 <img
-                    src="{{ asset('storage/' . $navUser->profile_picture) }}"
+                    src="{{ $navUser->profile_picture_url }}"
                     alt="Profile picture"
                     class="sidebar-avatar"
                 >

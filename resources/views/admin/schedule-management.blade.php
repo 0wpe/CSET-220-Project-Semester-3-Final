@@ -308,6 +308,20 @@
         box-shadow: 0 4px 10px var(--color-shadow);
     }
 
+    .day-top {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* On phones, leave shows as a dot instead of a badge. */
+    .day-top .day-chip {
+        display: none;
+    }
+
     .day-number {
         font-size: 13px;
         font-weight: 650;
@@ -822,8 +836,35 @@
             display: none;
         }
 
+        .calendar-day {
+            align-items: stretch;
+            justify-content: space-between;
+            padding: 7px 7px 8px;
+        }
+
+        .calendar-day.is-today {
+            padding: 6px 6px 7px;
+        }
+
+        .day-top {
+            justify-content: space-between;
+        }
+
+        .day-top {
+            gap: 2px;
+        }
+
+        .day-top .day-chip {
+            display: inline-block;
+            flex-shrink: 1;
+            min-width: 0;
+            padding: 0 4px;
+            letter-spacing: -.01em;
+        }
+
         .day-details {
             display: flex;
+            align-items: flex-start;
         }
 
         .time-fields {
@@ -848,7 +889,7 @@
         }
     }
 
-    @media (min-width: 1100px) and (max-height: 820px) {
+    @media (min-width: 1100px) and (max-height: 760px) {
         .day-people {
             display: none;
         }
@@ -873,26 +914,23 @@
 
         .schedule-workspace {
             flex: 1 1 auto;
-            grid-template-columns: minmax(420px, 1fr) minmax(0, 1fr);
+            grid-template-columns: minmax(440px, 1.1fr) minmax(380px, 1fr);
+            align-items: start;
             gap: 24px;
             min-height: 0;
+            height: 100%;
         }
 
+        /* The calendar keeps its natural, near-square shape instead of
+           stretching to the height of the window. */
         .calendar-card {
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
+            max-height: 100%;
             overflow-y: auto;
         }
 
-        .calendar-grid {
-            flex: 1 1 auto;
-            grid-auto-rows: minmax(0, 1fr);
-            grid-template-rows: auto;
-        }
-
         .calendar-day {
-            min-height: 58px;
+            aspect-ratio: 1 / 1;
+            min-height: 70px;
         }
 
         .day-chip {
@@ -901,6 +939,7 @@
 
         .day-panel {
             min-height: 0;
+            max-height: 100%;
             overflow-y: auto;
             overscroll-behavior: contain;
             padding-right: 6px;
@@ -1042,7 +1081,14 @@
                         title="{{ $label }}"
                         @if($day['date'] === $selectedDate) aria-current="date" @endif
                     >
-                        <span class="day-number">{{ $day['day'] }}</span>
+                        <span class="day-top">
+                            <span class="day-number">{{ $day['day'] }}</span>
+                            @if($day['leaveCount'] > 0)
+                                <span class="day-chip leave" aria-hidden="true">{{ $day['leaveCount'] }} off</span>
+                            @elseif($day['pendingCount'] > 0)
+                                <span class="day-chip pending" aria-hidden="true">{{ $day['pendingCount'] }} req</span>
+                            @endif
+                        </span>
 
                         <span class="day-markers" aria-hidden="true">
                             @if($day['shiftCount'] > 0)<span class="marker shift"></span>@endif
@@ -1054,11 +1100,6 @@
                             @if($day['shiftCount'] > 0)
                                 <span class="day-chip shifts">{{ $day['shiftCount'] }} {{ \Illuminate\Support\Str::plural('shift', $day['shiftCount']) }}</span>
                                 <span class="day-people">{{ $day['peopleCount'] }} {{ $day['peopleCount'] === 1 ? 'person' : 'people' }}</span>
-                            @endif
-                            @if($day['leaveCount'] > 0)
-                                <span class="day-chip leave">{{ $day['leaveCount'] }} off</span>
-                            @elseif($day['pendingCount'] > 0)
-                                <span class="day-chip pending">{{ $day['pendingCount'] }} req</span>
                             @endif
                         </span>
                     </a>

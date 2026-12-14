@@ -778,10 +778,10 @@
 
                 <div class="identity-header">
 
-                    @if($employee->user->profile_picture)
+                    @if($employee->user->profile_picture_url)
 
                         <img
-                            src="{{ asset('storage/' . $employee->user->profile_picture) }}"
+                            src="{{ $employee->user->profile_picture_url }}"
                             alt="Profile picture"
                             class="profile-picture"
                         >
@@ -935,7 +935,7 @@
 
                     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                         <input type="file" id="profile_picture" name="profile_picture" accept="image/jpeg,image/png,image/jpg,image/webp">
-                        @if($employee->user->profile_picture)
+                        @if($employee->user->profile_picture_url)
                             <button type="button" class="remove-picture-button" onclick="removeEmployeeProfilePicture()">Remove picture</button>
                         @endif
                     </div>

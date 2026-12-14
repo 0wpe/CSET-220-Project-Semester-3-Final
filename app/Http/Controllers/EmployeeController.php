@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ProfilePhotoService;
 use Illuminate\Http\Request;
 use App\Models\Employee;
 use App\Models\User;
@@ -12,7 +13,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use App\Http\Controllers\PayrollController;
 use Carbon\Carbon;
 
@@ -375,8 +375,7 @@ class EmployeeController extends Controller
         $oldProfilePicture = $user->profile_picture;
 
         if ($request->hasFile('profile_picture')) {
-            $newPicturePath = $request->file('profile_picture')
-                ->store('profile-pictures', 'public');
+            $newPicturePath = ProfilePhotoService::store($request->file('profile_picture'));
 
             $updateData['profile_picture'] = $newPicturePath;
         } elseif ($request->boolean('remove_profile_picture')) {
@@ -391,7 +390,7 @@ class EmployeeController extends Controller
             ($request->hasFile('profile_picture') || $request->boolean('remove_profile_picture'))
             && $oldProfilePicture
         ) {
-            Storage::disk('public')->delete($oldProfilePicture);
+            ProfilePhotoService::delete($oldProfilePicture);
         }
 
         return redirect('/employee/profile')
@@ -413,7 +412,7 @@ class EmployeeController extends Controller
             'profile_picture' => null,
         ]);
 
-        Storage::disk('public')->delete($oldProfilePicture);
+        ProfilePhotoService::delete($oldProfilePicture);
 
         return redirect('/employee/profile')
             ->with('success', 'Profile picture removed successfully.');

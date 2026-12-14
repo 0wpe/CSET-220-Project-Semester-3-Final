@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Services\ProfilePhotoService;
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
 use App\Models\Attendance;
@@ -19,7 +20,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -91,7 +91,7 @@ class AdminApiController extends Controller
         ]);
 
         $temporaryPassword = Str::random(12);
-        $profilePicture = $request->file('profile_picture')?->store('profile-pictures', 'public');
+        $profilePicture = ProfilePhotoService::store($request->file('profile_picture'));
 
         try {
             $employee = DB::transaction(function () use ($validatedData, $temporaryPassword, $profilePicture) {
@@ -126,7 +126,7 @@ class AdminApiController extends Controller
             });
         } catch (\Throwable $exception) {
             if ($profilePicture) {
-                Storage::disk('public')->delete($profilePicture);
+                ProfilePhotoService::delete($profilePicture);
             }
 
             throw $exception;
@@ -172,8 +172,7 @@ class AdminApiController extends Controller
         $newPicture = $oldPicture;
 
         if ($request->hasFile('profile_picture')) {
-            $newPicture = $request->file('profile_picture')
-                ->store('profile-pictures', 'public');
+            $newPicture = ProfilePhotoService::store($request->file('profile_picture'));
         } elseif ($request->boolean('remove_profile_picture')) {
             $newPicture = null;
         }
@@ -230,14 +229,14 @@ class AdminApiController extends Controller
             });
         } catch (\Throwable $exception) {
             if ($newPicture && $newPicture !== $oldPicture) {
-                Storage::disk('public')->delete($newPicture);
+                ProfilePhotoService::delete($newPicture);
             }
 
             throw $exception;
         }
 
         if ($oldPicture && $oldPicture !== $newPicture) {
-            Storage::disk('public')->delete($oldPicture);
+            ProfilePhotoService::delete($oldPicture);
         }
 
         $employee->load(['user', 'department']);
@@ -309,8 +308,7 @@ class AdminApiController extends Controller
         $hasNewPicture = $request->hasFile('profile_picture');
 
         if ($hasNewPicture) {
-            $newPicture = $request->file('profile_picture')
-                ->store('profile-pictures', 'public');
+            $newPicture = ProfilePhotoService::store($request->file('profile_picture'));
             $userUpdates['profile_picture'] = $newPicture;
         } elseif (array_key_exists('profile_picture', $validated) && $validated['profile_picture'] === null) {
             // Allows explicitly clearing the profile picture if `null` is sent
@@ -324,7 +322,7 @@ class AdminApiController extends Controller
         }
 
         if (($hasNewPicture || (array_key_exists('profile_picture', $validated) && $validated['profile_picture'] === null)) && $oldPicture) {
-            Storage::disk('public')->delete($oldPicture);
+            ProfilePhotoService::delete($oldPicture);
         }
 
         return response()->json([
@@ -370,7 +368,7 @@ class AdminApiController extends Controller
         });
 
         if ($profilePicture) {
-            Storage::disk('public')->delete($profilePicture);
+            ProfilePhotoService::delete($profilePicture);
         }
 
         return response()->json([

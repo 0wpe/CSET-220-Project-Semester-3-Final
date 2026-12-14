@@ -763,9 +763,9 @@
 
         <div class="employee-header">
 
-            @if($admin->user->profile_picture)
+            @if($admin->user->profile_picture_url)
                 <img
-                    src="{{ asset('storage/' . $admin->user->profile_picture) }}"
+                    src="{{ $admin->user->profile_picture_url }}"
                     alt="Admin profile picture"
                     class="profile-picture"
                 >
@@ -898,10 +898,10 @@
 
                 <label for="profile_picture">Profile picture</label>
 
-                @if($admin->user->profile_picture)
+                @if($admin->user->profile_picture_url)
                     <div class="current-picture">
                         <img
-                            src="{{ asset('storage/' . $admin->user->profile_picture) }}"
+                            src="{{ $admin->user->profile_picture_url }}"
                             alt="Current profile picture"
                         >
 
@@ -911,7 +911,7 @@
 
                 <div class="picture-controls">
                     <input type="file" id="profile_picture" name="profile_picture" accept="image/jpeg,image/png,image/jpg,image/webp">
-                    @if($admin->user->profile_picture)
+                    @if($admin->user->profile_picture_url)
                         <button type="button" class="remove-picture-button" onclick="removeAdminProfilePicture()">Remove picture</button>
                     @endif
                 </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ProfilePhotoService;
 use Illuminate\Http\Request;
 use App\Models\Employee;
 use App\Models\Admin;
@@ -12,7 +13,6 @@ use App\Models\Department;
 use App\Models\Payroll;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use App\Models\User;
 use Illuminate\Support\Str;
@@ -101,7 +101,7 @@ class AdminController extends Controller
         ]);
 
         $temporaryPassword = Str::random(12);
-        $profilePicture = $request->file('profile_picture')?->store('profile-pictures', 'public');
+        $profilePicture = ProfilePhotoService::store($request->file('profile_picture'));
 
         try {
             DB::transaction(function () use ($validatedData, $temporaryPassword, $profilePicture) {
@@ -133,7 +133,7 @@ class AdminController extends Controller
             });
         } catch (\Throwable $exception) {
             if ($profilePicture) {
-                Storage::disk('public')->delete($profilePicture);
+                ProfilePhotoService::delete($profilePicture);
             }
 
             throw $exception;
@@ -176,8 +176,7 @@ class AdminController extends Controller
         $newProfilePicture = $oldProfilePicture;
 
         if ($request->hasFile('profile_picture')) {
-            $newProfilePicture = $request->file('profile_picture')
-                ->store('profile-pictures', 'public');
+            $newProfilePicture = ProfilePhotoService::store($request->file('profile_picture'));
         } elseif ($request->boolean('remove_profile_picture')) {
             $newProfilePicture = null;
         }
@@ -255,14 +254,14 @@ class AdminController extends Controller
             });
         } catch (\Throwable $exception) {
             if ($newProfilePicture && $newProfilePicture !== $oldProfilePicture) {
-                Storage::disk('public')->delete($newProfilePicture);
+                ProfilePhotoService::delete($newProfilePicture);
             }
 
             throw $exception;
         }
 
         if ($oldProfilePicture && $oldProfilePicture !== $newProfilePicture) {
-            Storage::disk('public')->delete($oldProfilePicture);
+            ProfilePhotoService::delete($oldProfilePicture);
         }
 
         return redirect()
@@ -294,8 +293,7 @@ class AdminController extends Controller
         $newProfilePicture = $oldProfilePicture;
 
         if ($request->hasFile('profile_picture')) {
-            $newProfilePicture = $request->file('profile_picture')
-                ->store('profile-pictures', 'public');
+            $newProfilePicture = ProfilePhotoService::store($request->file('profile_picture'));
         } elseif ($request->boolean('remove_profile_picture')) {
             $newProfilePicture = null;
         }
@@ -317,14 +315,14 @@ class AdminController extends Controller
             $user->update($userUpdates);
         } catch (\Throwable $exception) {
             if ($newProfilePicture && $newProfilePicture !== $oldProfilePicture) {
-                Storage::disk('public')->delete($newProfilePicture);
+                ProfilePhotoService::delete($newProfilePicture);
             }
 
             throw $exception;
         }
 
         if ($oldProfilePicture && $oldProfilePicture !== $newProfilePicture) {
-            Storage::disk('public')->delete($oldProfilePicture);
+            ProfilePhotoService::delete($oldProfilePicture);
         }
 
         return redirect()
@@ -367,7 +365,7 @@ class AdminController extends Controller
         });
 
         if ($profilePicture) {
-            Storage::disk('public')->delete($profilePicture);
+            ProfilePhotoService::delete($profilePicture);
         }
 
         return redirect()->back()->with('success', 'Employee permanently deleted.');

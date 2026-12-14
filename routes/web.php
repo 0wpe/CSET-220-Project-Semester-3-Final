@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -7,12 +6,19 @@ use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\LeaveRequestController;
+use App\Http\Controllers\ProfilePhotoController;
 
 // Login
 Route::get('/', [AuthController::class, 'showLogin'])->name('login');
 Route::get('/login', [AuthController::class, 'showLogin']);
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Profile pictures stored in the database (signed URLs from ProfilePhotoService)
+Route::get('/profile-photos/{photo}', [ProfilePhotoController::class, 'show'])
+    ->whereNumber('photo')
+    ->middleware('signed:relative')
+    ->name('profile-photos.show');
 
 // Account Appearance Preference
 Route::post('/appearance', [AuthController::class, 'updateAppearance'])
