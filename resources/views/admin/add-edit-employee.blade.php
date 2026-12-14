@@ -524,7 +524,7 @@
                     </div>
 
                     <div class="field full">
-                        <label class="required" for="salary" id="salaryLabel">Monthly salary (USD)</label>
+                        <label class="required" for="salary" id="salaryLabel">Annual salary (USD)</label>
                         <input
                             type="number"
                             id="salary"
@@ -744,7 +744,7 @@
         document.getElementById('salaryLabel').textContent =
             type === 'hourly'
                 ? 'Hourly rate (USD)'
-                : 'Monthly salary (USD)';
+                : 'Annual salary (USD)';
 
         document.getElementById('pay_type').value =
             type === 'hourly' ? 'Hourly' : 'Salaried';

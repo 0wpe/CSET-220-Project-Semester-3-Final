@@ -816,7 +816,7 @@
                     </span>
 
                     <span class="employee-id">
-                        Employee ID: {{ $employee->employee_id }}
+                        EMP-{{ str_pad($employee->employee_id, 3, '0', STR_PAD_LEFT) }}
                     </span>
 
                 </div>
@@ -1136,7 +1136,7 @@
                         </span>
 
                         <span class="detail-value">
-                            {{ $employee->employee_id }}
+                            EMP-{{ str_pad($employee->employee_id, 3, '0', STR_PAD_LEFT) }}
                         </span>
 
                     </div>

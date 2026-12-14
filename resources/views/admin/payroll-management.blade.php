@@ -422,6 +422,32 @@
         margin-top: 16px;
     }
 
+    .month-form {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .month-form .month-selector {
+        margin-top: 0;
+    }
+
+    /* Desktop: generate and process sit side by side to keep the page within the window */
+    @media (min-width: 1100px) {
+        .payroll-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .payroll-actions > :last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+        }
+
+        .payroll-actions form,
+        .payroll-actions a {
+            min-width: 0;
+        }
+    }
+
     .action-button {
         width: 100%;
         min-height: 46px;
@@ -658,25 +684,20 @@
             </p>
         </div>
 
-        <div class="payroll-period-label">
-            Monthly payroll overview
-        </div>
+        <!-- Payroll month selector -->
+
+        <form method="GET" action="{{ route('admin.payroll') }}" class="month-form">
+            <label class="month-selector">
+                <input
+                    type="month"
+                    name="month"
+                    value="{{ $month }}"
+                    onchange="this.form.submit()"
+                    aria-label="Select payroll month"
+                >
+            </label>
+        </form>
     </header>
-
-    <!-- Payroll month selector -->
-
-    <form method="GET" action="{{ route('admin.payroll') }}">
-        <label class="month-selector">
-            <input
-                type="month"
-                name="month"
-                value="{{ $month }}"
-                onchange="this.form.submit()"
-                aria-label="Select payroll month"
-            >
-            <span>⌄</span>
-        </label>
-    </form>
 
     <!-- Payroll summary -->
 

@@ -454,6 +454,12 @@
 
     /* Back button */
 
+    @media (min-width: 768px) {
+        .back-button {
+            display: none !important;
+        }
+    }
+
     .back-button {
         display: inline-block;
         margin-bottom: 20px;
@@ -720,6 +726,27 @@
         line-height: 1.6;
     }
 
+
+    /* Desktop: trim vertical spacing so the month fits without scrolling */
+    @media (min-width: 1100px) {
+        .schedule-page {
+            padding-top: 20px;
+            padding-bottom: 20px;
+        }
+
+        .calendar-card {
+            padding: 18px 24px;
+        }
+
+        .selected-day-card {
+            padding: 16px 21px;
+        }
+
+        .stat-card {
+            min-height: 0;
+            padding: 14px 18px;
+        }
+    }
 </style>
 
 <main class="schedule-page">
@@ -733,7 +760,7 @@
         <h1 class="page-title">My schedule</h1>
         <p class="page-subtitle">
             {{ $employee->user->first_name ?? 'Employee' }} {{ $employee->user->last_name ?? '' }}
-            · Employee ID: {{ $employee->employee_id }}
+            · EMP-{{ str_pad($employee->employee_id, 3, '0', STR_PAD_LEFT) }}
         </p>
     </header>
 
@@ -766,21 +793,6 @@
                     Select a calendar date to view your assigned shift details.
                 </div>
                 <a href="#" class="request-leave-link" id="request-leave-link" style="display:none;">Request leave for this date</a>
-            </section>
-
-            <section class="schedule-stats">
-                <div class="stat-card">
-                    <div class="stat-label">Scheduled shifts</div>
-                    <div class="stat-number" id="stat-scheduled">{{ $monthlyStats['scheduled_shifts'] ?? 0 }}</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Days off</div>
-                    <div class="stat-number" id="stat-days-off">{{ $monthlyStats['days_off'] ?? 0 }}</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-label">Approved leave</div>
-                    <div class="stat-number" id="stat-approved-leave">{{ $monthlyStats['approved_leave'] ?? 0 }}</div>
-                </div>
             </section>
         </div>
 
@@ -830,6 +842,21 @@
                 @empty
                     <div class="empty-schedule-message" style="margin-top:15px;">No upcoming approved leave.</div>
                 @endforelse
+            </section>
+
+            <section class="schedule-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Scheduled shifts</div>
+                    <div class="stat-number" id="stat-scheduled">{{ $monthlyStats['scheduled_shifts'] ?? 0 }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Days off</div>
+                    <div class="stat-number" id="stat-days-off">{{ $monthlyStats['days_off'] ?? 0 }}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Approved leave</div>
+                    <div class="stat-number" id="stat-approved-leave">{{ $monthlyStats['approved_leave'] ?? 0 }}</div>
+                </div>
             </section>
         </div>
     </div>

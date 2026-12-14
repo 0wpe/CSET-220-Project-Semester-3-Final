@@ -3,8 +3,6 @@
 @endphp
 
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
     .top-navbar,
     .top-navbar *,
     .mobile-menu-overlay {
@@ -370,6 +368,40 @@
         .sidebar-avatar-placeholder {
             width: 44px;
             height: 44px;
+        }
+    }
+
+    /* Short desktop screens: tighten the sidebar so profile and log out stay visible */
+    @media (min-width: 768px) and (max-height: 820px) {
+        .top-navbar {
+            padding-top: 20px;
+            padding-bottom: 14px;
+        }
+
+        .navbar-header {
+            padding-bottom: 14px;
+        }
+
+        .navbar-logo {
+            margin-bottom: 10px;
+        }
+
+        .admin-navigation {
+            gap: 3px;
+            padding-top: 12px;
+        }
+
+        .nav-link {
+            min-height: 38px;
+        }
+
+        .navigation-spacer {
+            min-height: 8px;
+        }
+
+        .sidebar-profile {
+            padding-top: 11px;
+            padding-bottom: 9px;
         }
     }
 

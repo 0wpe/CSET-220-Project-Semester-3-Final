@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\Attendance;
 use App\Models\LeaveRequest;
 use App\Models\PayChangeHistory;
+use App\Services\ScheduleService;
 
 class AdminController extends Controller
 {
@@ -374,10 +375,11 @@ class AdminController extends Controller
 
     public function profileView($id)
     {
-        $employee = Employee::with(['user', 'department'])
-            ->findOrFail($id);
+        $employee = Employee::findOrFail($id);
 
-        return view('admin.profile-view', compact('employee'));
+        // The profile-view template renders the signed-in admin's own profile,
+        // so individual employee profiles are shown on the employee edit page.
+        return redirect()->route('admin.employees.edit', $employee->employee_id);
     }
 
     public function attendance(Request $request)
@@ -426,11 +428,19 @@ class AdminController extends Controller
 
         $now = now();
 
+        // Employees on approved leave for the selected date are not absent.
+        $onLeaveEmployeeIds = LeaveRequest::where('status', 'Approved')
+            ->whereDate('start_date', '<=', $selectedDate)
+            ->whereDate('end_date', '>=', $selectedDate)
+            ->pluck('employee_id')
+            ->all();
+
         // Build the attendance information displayed on the page.
         $attendanceData = $assignments->map(function ($assignment) use (
             $attendanceRecords,
             $now,
-            $selectedDate
+            $selectedDate,
+            $onLeaveEmployeeIds
         ) {
             $employee = $assignment->employee;
 
@@ -469,7 +479,18 @@ class AdminController extends Controller
             $clockOutTime = null;
             $workedSeconds = 0;
 
-            $status = 'Absent';
+            $shiftStart = \Carbon\Carbon::parse(
+                $selectedDate . ' ' . $assignment->shift->start_time
+            );
+
+            // Without a clock-in, the employee is only absent once their shift has started.
+            if (in_array($employee->employee_id, $onLeaveEmployeeIds)) {
+                $status = 'On leave';
+            } elseif ($shiftStart->gt($now)) {
+                $status = 'Scheduled';
+            } else {
+                $status = 'Absent';
+            }
 
             if ($attendance && $attendance->clock_in) {
                 $clockIn = \Carbon\Carbon::parse($attendance->clock_in);
@@ -750,24 +771,27 @@ class AdminController extends Controller
 
     // Schedule Management
 
-    public function scheduleManagement(Request $request)
+    public function scheduleManagement(Request $request, ScheduleService $scheduleService)
     {
         $validated = $request->validate([
             'month' => 'nullable|date_format:Y-m',
             'date' => 'nullable|date_format:Y-m-d',
         ]);
 
-        $month = $validated['month'] ?? now()->format('Y-m');
+        $today = \Carbon\Carbon::today();
 
-        $monthDate = \Carbon\Carbon::createFromFormat(
-            'Y-m-d',
-            $month . '-01'
-        );
+        $month = $validated['month']
+            ?? (isset($validated['date']) ? substr($validated['date'], 0, 7) : $today->format('Y-m'));
 
-        $selectedDate = $validated['date'] ?? $monthDate->format('Y-m-01');
+        $monthDate = \Carbon\Carbon::createFromFormat('Y-m-d', $month . '-01')->startOfDay();
+        $monthEnd = $monthDate->copy()->endOfMonth();
 
-        if (\Carbon\Carbon::parse($selectedDate)->format('Y-m') !== $month) {
-            $selectedDate = $monthDate->format('Y-m-01');
+        // Open on today when viewing the current month, otherwise on the 1st.
+        $selectedDate = $validated['date']
+            ?? ($today->format('Y-m') === $month ? $today->toDateString() : $monthDate->toDateString());
+
+        if (substr($selectedDate, 0, 7) !== $month) {
+            $selectedDate = $monthDate->toDateString();
         }
 
         $selectedSchedule = Schedule::with('shifts.assignments.employee.user')
@@ -775,16 +799,97 @@ class AdminController extends Controller
             ->whereMonth('schedule_month', $monthDate->month)
             ->first();
 
-        $shifts = $selectedSchedule
-            ? $selectedSchedule->shifts()
-                ->with('assignments.employee.user')
-                ->whereDate('shift_date', $selectedDate)
-                ->get()
+        // Shift dates are cast to Carbon, so group by a plain Y-m-d key.
+        $shiftsByDate = $selectedSchedule
+            ? $selectedSchedule->shifts
+                ->sortBy('start_time')
+                ->groupBy(fn ($shift) => $shift->shift_date->toDateString())
             : collect();
 
+        $shifts = $shiftsByDate->get($selectedDate, collect())->values();
+
+        $approvedLeave = $scheduleService->approvedLeaveBetween($monthDate, $monthEnd);
+        $pendingLeave = $scheduleService->pendingLeaveBetween($monthDate, $monthEnd);
+
+        $leaveOn = function ($leaveByEmployee, string $date) {
+            return $leaveByEmployee
+                ->flatten()
+                ->filter(fn ($leave) => $leave->start_date->toDateString() <= $date
+                    && $leave->end_date->toDateString() >= $date)
+                ->values();
+        };
+
+        $calendarDays = [];
+
+        for ($day = $monthDate->copy(); $day->lte($monthEnd); $day->addDay()) {
+            $date = $day->toDateString();
+            $dayShifts = $shiftsByDate->get($date, collect());
+
+            $calendarDays[] = [
+                'date' => $date,
+                'day' => $day->day,
+                'shiftCount' => $dayShifts->count(),
+                'peopleCount' => $dayShifts->flatMap(fn ($shift) => $shift->assignments->pluck('employee_id'))->unique()->count(),
+                'leaveCount' => $leaveOn($approvedLeave, $date)->pluck('employee_id')->unique()->count(),
+                'pendingCount' => $leaveOn($pendingLeave, $date)->pluck('employee_id')->unique()->count(),
+                'isPast' => $day->lt($today),
+                'isToday' => $day->equalTo($today),
+            ];
+        }
+
+        $leaveToday = $leaveOn($approvedLeave, $selectedDate);
+        $pendingToday = $leaveOn($pendingLeave, $selectedDate);
+
         $employees = Employee::with('user')
-            ->orderBy('employee_id')
-            ->get();
+            ->get()
+            ->filter(fn ($employee) => $employee->user)
+            ->sortBy(fn ($employee) => $employee->user->first_name . ' ' . $employee->user->last_name)
+            ->values();
+
+        $onLeaveIds = $leaveToday->pluck('employee_id')->all();
+        $pendingIds = $pendingToday->pluck('employee_id')->all();
+
+        // For each shift, list every employee with the reason they cannot be added, if any.
+        $assignmentOptions = $shifts->mapWithKeys(function ($shift) use ($employees, $shifts, $onLeaveIds, $pendingIds) {
+            $options = $employees
+                ->reject(fn ($employee) => $shift->assignments->contains('employee_id', $employee->employee_id))
+                ->map(function ($employee) use ($shift, $shifts, $onLeaveIds, $pendingIds) {
+                    $clash = $shifts->first(function ($other) use ($shift, $employee) {
+                        return $other->shift_id !== $shift->shift_id
+                            && $other->assignments->contains('employee_id', $employee->employee_id)
+                            && substr($other->start_time, 0, 5) < substr($shift->end_time, 0, 5)
+                            && substr($other->end_time, 0, 5) > substr($shift->start_time, 0, 5);
+                    });
+
+                    $blockedReason = null;
+
+                    if (in_array($employee->employee_id, $onLeaveIds)) {
+                        $blockedReason = 'on leave';
+                    } elseif ($clash) {
+                        $blockedReason = 'working '
+                            . \Carbon\Carbon::parse($clash->start_time)->format('g:i A') . '–'
+                            . \Carbon\Carbon::parse($clash->end_time)->format('g:i A');
+                    }
+
+                    return [
+                        'employee' => $employee,
+                        'blockedReason' => $blockedReason,
+                        'note' => in_array($employee->employee_id, $pendingIds) ? 'leave pending' : null,
+                    ];
+                })
+                ->sortBy(fn ($option) => $option['blockedReason'] ? 1 : 0)
+                ->values();
+
+            return [$shift->shift_id => $options];
+        });
+
+        $selectedDay = \Carbon\Carbon::parse($selectedDate);
+        $isPastDay = $selectedDay->lt($today);
+        $canEditDay = $selectedSchedule
+            && $selectedSchedule->status === 'Draft'
+            && !$isPastDay;
+        $canCreateSchedule = !$selectedSchedule
+            && $scheduleService->monthCreationError($monthDate) === null;
 
         $schedules = Schedule::withCount('shifts')
             ->orderBy('schedule_month', 'desc')
@@ -794,14 +899,21 @@ class AdminController extends Controller
             'schedules',
             'selectedSchedule',
             'selectedDate',
+            'selectedDay',
             'month',
             'monthDate',
             'shifts',
-            'employees'
+            'calendarDays',
+            'leaveToday',
+            'pendingToday',
+            'assignmentOptions',
+            'isPastDay',
+            'canEditDay',
+            'canCreateSchedule'
         ));
     }
 
-    public function storeSchedule(Request $request)
+    public function storeSchedule(Request $request, ScheduleService $scheduleService)
     {
         $validated = $request->validate([
             'schedule_month' => 'required|date_format:Y-m',
@@ -812,14 +924,18 @@ class AdminController extends Controller
         $admin = Admin::where('user_id', $user->user_id)
             ->firstOrFail();
 
-        $scheduleMonth = \Carbon\Carbon::createFromFormat(
+        $monthStart = \Carbon\Carbon::createFromFormat(
             'Y-m-d',
             $validated['schedule_month'] . '-01'
-        )->toDateString();
+        )->startOfDay();
 
-        $existingSchedule = Schedule::where(
+        if ($error = $scheduleService->monthCreationError($monthStart)) {
+            return redirect()->back()->with('error', $error);
+        }
+
+        $existingSchedule = Schedule::whereDate(
             'schedule_month',
-            $scheduleMonth
+            $monthStart->toDateString()
         )->first();
 
         if ($existingSchedule) {
@@ -830,7 +946,7 @@ class AdminController extends Controller
 
         Schedule::create([
             'admin_id' => $admin->admin_id,
-            'schedule_month' => $scheduleMonth,
+            'schedule_month' => $monthStart->toDateString(),
             'status' => 'Draft',
         ]);
 
@@ -839,7 +955,7 @@ class AdminController extends Controller
             ->with('success', 'Monthly schedule created successfully.');
     }
 
-    public function storeShift(Request $request, $scheduleId)
+    public function storeShift(Request $request, $scheduleId, ScheduleService $scheduleService)
     {
         $schedule = Schedule::findOrFail($scheduleId);
 
@@ -849,7 +965,7 @@ class AdminController extends Controller
             'shift_date' => 'required|date_format:Y-m-d',
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i',
-            'break_minutes' => 'required|integer|min:0',
+            'break_minutes' => 'required|integer|min:0|max:720',
         ]);
 
         $this->ensureDateWithinScheduleMonth(
@@ -857,13 +973,15 @@ class AdminController extends Controller
             $schedule
         );
 
-        if (strtotime($validated['end_time']) <= strtotime($validated['start_time'])) {
-            return redirect()
-                ->back()
-                ->withErrors([
-                    'end_time' => 'The shift end time must be after the start time.',
-                ])
-                ->withInput();
+        $error = $scheduleService->pastDateError($validated['shift_date'])
+            ?? $scheduleService->shiftTimesError(
+                $validated['start_time'],
+                $validated['end_time'],
+                (int) $validated['break_minutes']
+            );
+
+        if ($error) {
+            return redirect()->back()->with('error', $error)->withInput();
         }
 
         Shift::create([
@@ -879,35 +997,43 @@ class AdminController extends Controller
             ->with('success', 'Shift created successfully.');
     }
 
-    public function updateShift(Request $request, $shiftId)
+    public function updateShift(Request $request, $shiftId, ScheduleService $scheduleService)
     {
         $shift = Shift::with('schedule')->findOrFail($shiftId);
 
         $this->ensureDraftSchedule($shift->schedule);
 
         $validated = $request->validate([
-            'shift_date' => 'required|date_format:Y-m-d',
+            'shift_date' => 'nullable|date_format:Y-m-d',
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i',
-            'break_minutes' => 'required|integer|min:0',
+            'break_minutes' => 'required|integer|min:0|max:720',
         ]);
 
+        $shiftDate = $validated['shift_date'] ?? $shift->shift_date->toDateString();
+
         $this->ensureDateWithinScheduleMonth(
-            $validated['shift_date'],
+            $shiftDate,
             $shift->schedule
         );
 
-        if (strtotime($validated['end_time']) <= strtotime($validated['start_time'])) {
-            return redirect()
-                ->back()
-                ->withErrors([
-                    'end_time' => 'The shift end time must be after the start time.',
-                ])
-                ->withInput();
+        $error = $scheduleService->shiftTimesError(
+            $validated['start_time'],
+            $validated['end_time'],
+            (int) $validated['break_minutes']
+        ) ?? $scheduleService->shiftChangeError(
+            $shift,
+            $shiftDate,
+            $validated['start_time'],
+            $validated['end_time']
+        );
+
+        if ($error) {
+            return redirect()->back()->with('error', $error);
         }
 
         $shift->update([
-            'shift_date' => $validated['shift_date'],
+            'shift_date' => $shiftDate,
             'start_time' => $validated['start_time'],
             'end_time' => $validated['end_time'],
             'break_minutes' => $validated['break_minutes'],
@@ -918,20 +1044,24 @@ class AdminController extends Controller
             ->with('success', 'Shift updated successfully.');
     }
 
-    public function destroyShift($shiftId)
+    public function destroyShift($shiftId, ScheduleService $scheduleService)
     {
         $shift = Shift::with('schedule')->findOrFail($shiftId);
 
         $this->ensureDraftSchedule($shift->schedule);
 
-        $shift->delete();
+        if ($error = $scheduleService->shiftRemovalError($shift)) {
+            return redirect()->back()->with('error', $error);
+        }
+
+        DB::transaction(fn () => $scheduleService->deleteShift($shift));
 
         return redirect()
             ->back()
             ->with('success', 'Shift deleted successfully.');
     }
 
-    public function storeShiftAssignment(Request $request, $shiftId)
+    public function storeShiftAssignment(Request $request, $shiftId, ScheduleService $scheduleService)
     {
         $shift = Shift::with('schedule')->findOrFail($shiftId);
 
@@ -941,14 +1071,8 @@ class AdminController extends Controller
             'employee_id' => 'required|exists:employee,employee_id',
         ]);
 
-        $existingAssignment = ShiftAssignment::where('shift_id', $shift->shift_id)
-            ->where('employee_id', $validated['employee_id'])
-            ->exists();
-
-        if ($existingAssignment) {
-            return redirect()
-                ->back()
-                ->with('error', 'This employee is already assigned to this shift.');
+        if ($error = $scheduleService->assignmentError((int) $validated['employee_id'], $shift)) {
+            return redirect()->back()->with('error', $error);
         }
 
         ShiftAssignment::create([
@@ -961,18 +1085,76 @@ class AdminController extends Controller
             ->with('success', 'Employee assigned successfully.');
     }
 
-    public function destroyShiftAssignment($assignmentId)
+    public function destroyShiftAssignment($assignmentId, ScheduleService $scheduleService)
     {
         $assignment = ShiftAssignment::with('shift.schedule')
             ->findOrFail($assignmentId);
 
         $this->ensureDraftSchedule($assignment->shift->schedule);
 
+        if ($error = $scheduleService->assignmentRemovalError($assignment)) {
+            return redirect()->back()->with('error', $error);
+        }
+
         $assignment->delete();
 
         return redirect()
             ->back()
             ->with('success', 'Employee removed from shift successfully.');
+    }
+
+    public function copyScheduleDay(Request $request, $scheduleId, ScheduleService $scheduleService)
+    {
+        $schedule = Schedule::findOrFail($scheduleId);
+
+        $this->ensureDraftSchedule($schedule);
+
+        $validated = $request->validate([
+            'source_date' => 'required|date_format:Y-m-d',
+            'copy_to' => 'required|in:next_day,same_weekday,weekdays,every_day',
+        ]);
+
+        $this->ensureDateWithinScheduleMonth($validated['source_date'], $schedule);
+
+        $hasShifts = $schedule->shifts()
+            ->whereDate('shift_date', $validated['source_date'])
+            ->exists();
+
+        if (!$hasShifts) {
+            return redirect()->back()->with('error', 'There are no shifts on this day to copy.');
+        }
+
+        $targets = $scheduleService->copyTargets(
+            $schedule,
+            $validated['source_date'],
+            $validated['copy_to']
+        );
+
+        $result = DB::transaction(fn () => $scheduleService->copyDay(
+            $schedule,
+            $validated['source_date'],
+            $targets
+        ));
+
+        if ($result['days'] === 0) {
+            return redirect()->back()->with('error', 'There are no upcoming days in this month to copy to.');
+        }
+
+        $message = "Copied to {$result['days']} " . ($result['days'] === 1 ? 'day' : 'days')
+            . ": {$result['shifts']} new " . ($result['shifts'] === 1 ? 'shift' : 'shifts')
+            . " and {$result['assignments']} " . ($result['assignments'] === 1 ? 'assignment' : 'assignments') . '.';
+
+        $redirect = redirect()->back()->with('success', $message);
+
+        if ($result['skipped']) {
+            $redirect->with(
+                'error',
+                'Skipped because of leave or overlapping shifts: ' . implode(', ', array_slice($result['skipped'], 0, 8))
+                    . (count($result['skipped']) > 8 ? ' and ' . (count($result['skipped']) - 8) . ' more.' : '.')
+            );
+        }
+
+        return $redirect;
     }
 
     public function saveScheduleDraft($scheduleId)
