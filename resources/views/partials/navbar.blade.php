@@ -397,6 +397,40 @@
         }
     }
 
+    /* Short desktop screens: tighten the sidebar so profile and log out stay visible */
+    @media (min-width: 768px) and (max-height: 820px) {
+        .top-navbar {
+            padding-top: 20px;
+            padding-bottom: 14px;
+        }
+
+        .navbar-header {
+            padding-bottom: 14px;
+        }
+
+        .navbar-logo {
+            margin-bottom: 10px;
+        }
+
+        .horizontal-navigation {
+            gap: 3px;
+            padding-top: 12px;
+        }
+
+        .nav-link {
+            min-height: 38px;
+        }
+
+        .navigation-spacer {
+            min-height: 8px;
+        }
+
+        .sidebar-profile {
+            padding-top: 11px;
+            padding-bottom: 9px;
+        }
+    }
+
     @media (min-width: 1500px) {
         .top-navbar {
             padding-left: 20px;

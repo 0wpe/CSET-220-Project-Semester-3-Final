@@ -13,6 +13,7 @@ use App\Models\Shift;
 use App\Models\ShiftAssignment;
 use App\Models\User;
 use App\Services\PayrollService;
+use App\Services\ScheduleService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -523,7 +524,7 @@ class AdminApiController extends Controller
     /**
      * Create a new monthly schedule in Draft status.
      */
-    public function storeSchedule(Request $request): JsonResponse
+    public function storeSchedule(Request $request, ScheduleService $scheduleService): JsonResponse
     {
         $validated = $request->validate([
             'schedule_month' => 'required|date_format:Y-m',
@@ -539,7 +540,11 @@ class AdminApiController extends Controller
             $validated['schedule_month'].'-01'
         )->toDateString();
 
-        $existingSchedule = Schedule::where('schedule_month', $scheduleMonth)->first();
+        if ($error = $scheduleService->monthCreationError(Carbon::parse($scheduleMonth))) {
+            return $this->ruleViolation($error);
+        }
+
+        $existingSchedule = Schedule::whereDate('schedule_month', $scheduleMonth)->first();
 
         if ($existingSchedule) {
             return response()->json([
@@ -562,7 +567,7 @@ class AdminApiController extends Controller
     /**
      * Create a shift under a Draft schedule.
      */
-    public function storeShift(Request $request, int $scheduleId): JsonResponse
+    public function storeShift(Request $request, int $scheduleId, ScheduleService $scheduleService): JsonResponse
     {
         $schedule = Schedule::findOrFail($scheduleId);
 
@@ -577,13 +582,15 @@ class AdminApiController extends Controller
 
         $this->ensureDateWithinScheduleMonth($validated['shift_date'], $schedule);
 
-        if (strtotime($validated['end_time']) <= strtotime($validated['start_time'])) {
-            return response()->json([
-                'message' => 'Validation failed.',
-                'errors' => [
-                    'end_time' => ['The shift end time must be after the start time.'],
-                ],
-            ], 422);
+        $error = $scheduleService->pastDateError($validated['shift_date'])
+            ?? $scheduleService->shiftTimesError(
+                $validated['start_time'],
+                $validated['end_time'],
+                (int) $validated['break_minutes']
+            );
+
+        if ($error) {
+            return $this->ruleViolation($error);
         }
 
         $shift = Shift::create([
@@ -616,7 +623,7 @@ class AdminApiController extends Controller
     /**
      * Update an existing shift on a Draft schedule using only provided fields.
      */
-    public function updateShift(Request $request, int $shiftId): JsonResponse
+    public function updateShift(Request $request, int $shiftId, ScheduleService $scheduleService): JsonResponse
     {
         $shift = Shift::with('schedule')->findOrFail($shiftId);
 
@@ -636,13 +643,11 @@ class AdminApiController extends Controller
 
         $this->ensureDateWithinScheduleMonth($shiftDate, $shift->schedule);
 
-        if (strtotime($endTime) <= strtotime($startTime)) {
-            return response()->json([
-                'message' => 'Validation failed.',
-                'errors' => [
-                    'end_time' => ['The shift end time must be after the start time.'],
-                ],
-            ], 422);
+        $error = $scheduleService->shiftTimesError($startTime, $endTime, (int) $breakMinutes)
+            ?? $scheduleService->shiftChangeError($shift, $shiftDate, $startTime, $endTime);
+
+        if ($error) {
+            return $this->ruleViolation($error);
         }
 
         $shift->update([
@@ -661,13 +666,17 @@ class AdminApiController extends Controller
     /**
      * Delete a shift from a Draft schedule.
      */
-    public function destroyShift($shiftId): JsonResponse
+    public function destroyShift($shiftId, ScheduleService $scheduleService): JsonResponse
     {
         $shift = Shift::with('schedule')->findOrFail($shiftId);
 
         $this->ensureDraftSchedule($shift->schedule);
 
-        $shift->delete();
+        if ($error = $scheduleService->shiftRemovalError($shift)) {
+            return $this->ruleViolation($error);
+        }
+
+        DB::transaction(fn () => $scheduleService->deleteShift($shift));
 
         return response()->json([
             'message' => 'Shift deleted successfully.',
@@ -677,7 +686,7 @@ class AdminApiController extends Controller
     /**
      * Assign an employee to a shift on a Draft schedule.
      */
-    public function storeShiftAssignment(Request $request, $shiftId): JsonResponse
+    public function storeShiftAssignment(Request $request, $shiftId, ScheduleService $scheduleService): JsonResponse
     {
         $shift = Shift::with('schedule')->findOrFail($shiftId);
 
@@ -697,6 +706,10 @@ class AdminApiController extends Controller
             ], 409);
         }
 
+        if ($error = $scheduleService->assignmentError((int) $validated['employee_id'], $shift)) {
+            return $this->ruleViolation($error);
+        }
+
         $assignment = ShiftAssignment::create([
             'shift_id' => $shift->shift_id,
             'employee_id' => $validated['employee_id'],
@@ -713,12 +726,16 @@ class AdminApiController extends Controller
     /**
      * Remove an employee assignment from a shift on a Draft schedule.
      */
-    public function destroyShiftAssignment($assignmentId): JsonResponse
+    public function destroyShiftAssignment($assignmentId, ScheduleService $scheduleService): JsonResponse
     {
         $assignment = ShiftAssignment::with('shift.schedule')
             ->findOrFail($assignmentId);
 
         $this->ensureDraftSchedule($assignment->shift->schedule);
+
+        if ($error = $scheduleService->assignmentRemovalError($assignment)) {
+            return $this->ruleViolation($error);
+        }
 
         $assignment->delete();
 
@@ -786,6 +803,16 @@ class AdminApiController extends Controller
             'message' => 'Schedule reopened as a draft. You can now edit it.',
             'schedule' => $schedule->fresh(),
         ]);
+    }
+
+    /**
+     * Respond with a scheduling rule that blocked the request.
+     */
+    private function ruleViolation(string $message): JsonResponse
+    {
+        return response()->json([
+            'message' => $message,
+        ], 422);
     }
 
     private function ensureDraftSchedule(Schedule $schedule): void

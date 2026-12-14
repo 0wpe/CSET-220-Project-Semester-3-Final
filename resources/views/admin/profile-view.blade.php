@@ -38,6 +38,13 @@
         text-decoration: none;
     }
 
+    /* The sidebar already links to the dashboard on larger screens. */
+    @media (min-width: 768px) {
+        .back-link {
+            display: none;
+        }
+    }
+
     .back-link:hover {
         color: var(--color-primary-dark);
         text-decoration: underline;
@@ -554,8 +561,18 @@
             padding: 27px;
         }
 
-        .profile-details-grid > .profile-section:last-child {
-            grid-column: 1 / -1;
+        /* Appearance sits under account information so the page fits one screen. */
+        .profile-details-grid {
+            grid-template-rows: auto 1fr;
+        }
+
+        .profile-details-grid > .profile-section:first-child {
+            grid-row: 1 / span 2;
+        }
+
+        .profile-details-grid .attendance-card {
+            height: auto;
+            min-height: 0;
         }
     }
 
@@ -781,22 +798,18 @@
                 Administrator
             </span>
 
+            <button
+                type="button"
+                class="edit-profile-toggle"
+                id="editProfileButton"
+                onclick="toggleEditProfile()"
+            >
+                Edit Profile
+            </button>
+
         </div>
 
     </section>
-
-    <!-- Edit profile button -->
-
-    <div class="profile-actions">
-        <button
-            type="button"
-            class="edit-profile-toggle"
-            id="editProfileButton"
-            onclick="toggleEditProfile()"
-        >
-            Edit Profile
-        </button>
-    </div>
 
     <!-- Edit profile form -->
 

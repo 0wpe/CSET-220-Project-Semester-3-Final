@@ -131,7 +131,7 @@
 
         <tr>
             <td>Employee ID</td>
-            <td>{{ $employee->employee_id }}</td>
+            <td>EMP-{{ str_pad($employee->employee_id, 3, '0', STR_PAD_LEFT) }}</td>
         </tr>
 
         <tr>

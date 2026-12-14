@@ -24,7 +24,8 @@ Route::middleware(['auth', 'role:Employee'])
     ->prefix('employee')
     ->group(function () {
 
-        Route::get('/dashboard', [EmployeeController::class, 'dashboard']);
+        Route::get('/dashboard', [EmployeeController::class, 'dashboard'])
+            ->name('employee.dashboard');
 
         Route::get('/profile', [EmployeeController::class, 'profile']);
 
@@ -167,6 +168,9 @@ Route::middleware(['auth', 'role:Admin'])
 
         Route::delete('/shift-assignments/{assignment}', [AdminController::class, 'destroyShiftAssignment'])
             ->name('admin.schedules.assignments.destroy');
+
+        Route::post('/schedules/{schedule}/copy-day', [AdminController::class, 'copyScheduleDay'])
+            ->name('admin.schedules.copy-day');
 
         Route::patch('/schedules/{schedule}/draft', [AdminController::class, 'saveScheduleDraft'])
             ->name('admin.schedules.draft');

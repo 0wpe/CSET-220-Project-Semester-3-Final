@@ -646,6 +646,41 @@
             min-height: 170px;
         }
     }
+
+    /* Desktop: keep the request form within one screen */
+    @media (min-width: 1100px) {
+        .reason-input {
+            min-height: 96px;
+        }
+
+        .balance-card {
+            min-height: 120px;
+        }
+
+        /* Balance card moves above recent requests so the form fits on screen. */
+        .leave-content-grid {
+            grid-template-areas:
+                "form balance"
+                "form history";
+            grid-template-rows: auto 1fr;
+        }
+
+        .leave-form-section {
+            display: contents;
+        }
+
+        .leave-form-panel {
+            grid-area: form;
+        }
+
+        .balance-card {
+            grid-area: balance;
+        }
+
+        .leave-history-section {
+            grid-area: history;
+        }
+    }
 </style>
 
 <main class="leave-page">

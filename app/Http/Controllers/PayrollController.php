@@ -158,8 +158,8 @@ class PayrollController extends Controller
             $grossPay = $employee->base_salary / 12;
         }
 
-        // Estimated deductions using the project's 20% assumption
-        $deductions = $grossPay * 0.20;
+        // Match the 5% deduction PayrollService applies when payroll is generated.
+        $deductions = round($grossPay * 0.05, 2);
 
         $netPay = $grossPay - $deductions;
 

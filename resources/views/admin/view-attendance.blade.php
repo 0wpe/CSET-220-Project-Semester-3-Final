@@ -340,6 +340,16 @@
         color: #C98A5C;
     }
 
+    .employee-status.on-leave {
+        background: rgba(217, 144, 47, .16);
+        color: #B7772F;
+    }
+
+    .employee-status.scheduled {
+        background: var(--color-background);
+        color: var(--color-muted);
+    }
+
     .employee-status.clocked-in {
         background: rgba(50, 109, 153, .13);
         color: #6DAAD5;
@@ -467,6 +477,28 @@
             padding: 13px;
         }
     }
+
+    /* Desktop: trim vertical spacing so a typical day fits without scrolling */
+    @media (min-width: 1100px) {
+        .attendance-page {
+            padding-top: 28px;
+            padding-bottom: 24px;
+        }
+
+        .summary-card {
+            min-height: 104px;
+        }
+
+        .attendance-page > header,
+        .attendance-page > .attendance-header {
+            margin-bottom: 18px;
+        }
+
+        .clocked-in-banner {
+            padding: 14px 22px;
+            margin-bottom: 20px;
+        }
+    }
 </style>
 
 <main class="attendance-page">
@@ -539,7 +571,7 @@
                 </div>
 
                 <div class="summary-description">
-                    Employees present today
+                    Employees present {{ $selectedDate === now()->toDateString() ? 'today' : 'this day' }}
                 </div>
             </div>
 
@@ -558,7 +590,7 @@
                 </div>
 
                 <div class="summary-description">
-                    Employees absent today
+                    Employees absent {{ $selectedDate === now()->toDateString() ? 'today' : 'this day' }}
                 </div>
             </div>
 
@@ -659,7 +691,9 @@
 
                     <span class="employee-status
                         {{ $employee->status === 'Absent' ? 'absent' : '' }}
-                        {{ $employee->status === 'Clocked in' ? 'clocked-in' : '' }}">
+                        {{ $employee->status === 'Clocked in' ? 'clocked-in' : '' }}
+                        {{ $employee->status === 'On leave' ? 'on-leave' : '' }}
+                        {{ $employee->status === 'Scheduled' ? 'scheduled' : '' }}">
                         {{ $employee->status }}
                     </span>
 

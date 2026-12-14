@@ -346,7 +346,7 @@
 
                     <div class="employee-name">
                         {{ $employee->user->first_name }} {{ $employee->user->last_name }}
-                        · Employee ID: {{ $employee->employee_id }}
+                        · EMP-{{ str_pad($employee->employee_id, 3, '0', STR_PAD_LEFT) }}
                     </div>
 
                     <div class="period-label">Pay period</div>

@@ -802,7 +802,7 @@
 
             <h1 class="dashboard-title">
                 Good {{ now()->hour < 12 ? 'morning' : (now()->hour < 18 ? 'afternoon' : 'evening') }},
-                {{ $employee->user->name ?? 'there' }}.
+                {{ $employee->user->first_name ?? 'there' }}.
             </h1>
 
             <p class="dashboard-subtitle">
