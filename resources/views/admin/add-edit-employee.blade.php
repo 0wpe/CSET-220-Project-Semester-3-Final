@@ -394,7 +394,7 @@
                                     data-salary="{{ $employee->base_salary }}"
                                     data-hourly="{{ $employee->hourly_rate }}"
                                     data-annual-leave="{{ $employee->annual_leave_allowance ?? 12 }}"
-                                    data-has-profile-picture="{{ $employee->user->profile_picture ? '1' : '0' }}"
+                                    data-has-profile-picture="{{ $employee->user->profile_picture_url ? '1' : '0' }}"
                                     @selected(isset($selectedEmployee) && $selectedEmployee->employee_id == $employee->employee_id)
                                 >
                                     {{ $employee->user->first_name ?? '' }}

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Services\ProfilePhotoService;
 
 class User extends Authenticatable
 {
@@ -30,6 +31,10 @@ class User extends Authenticatable
         'theme_preference',
     ];
 
+    protected $appends = [
+        'profile_picture_url',
+    ];
+
     protected $hidden = [
         'password',
     ];
@@ -40,6 +45,14 @@ class User extends Authenticatable
             'password' => 'hashed',
             'hire_date' => 'date',
         ];
+    }
+
+    /**
+     * URL of the user's profile picture, or null when there is none to show.
+     */
+    public function getProfilePictureUrlAttribute(): ?string
+    {
+        return ProfilePhotoService::url($this->profile_picture);
     }
 
     public function employee()

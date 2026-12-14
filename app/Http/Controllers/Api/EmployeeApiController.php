@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Services\ProfilePhotoService;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PayrollController;
 use App\Models\Attendance;
@@ -13,7 +14,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class EmployeeApiController extends Controller
@@ -352,8 +352,7 @@ class EmployeeApiController extends Controller
             && $validated['profile_picture'] === null;
 
         if ($hasNewPicture) {
-            $updateData['profile_picture'] = $request->file('profile_picture')
-                ->store('profile-pictures', 'public');
+            $updateData['profile_picture'] = ProfilePhotoService::store($request->file('profile_picture'));
         } elseif ($removePicture) {
             $updateData['profile_picture'] = null;
         }
@@ -365,7 +364,7 @@ class EmployeeApiController extends Controller
         }
 
         if (($hasNewPicture || $removePicture) && $oldPicture) {
-            Storage::disk('public')->delete($oldPicture);
+            ProfilePhotoService::delete($oldPicture);
         }
 
         $employee = $this->resolveEmployee($request, ['user', 'department']);
