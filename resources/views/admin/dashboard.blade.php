@@ -579,6 +579,17 @@
         }
     }
 
+
+    .employee-avatar {
+        overflow: hidden;
+    }
+
+    .employee-avatar img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+    }
 </style>
 
 <main class="dashboard-container">
@@ -714,7 +725,11 @@
                             <div class="employee-info">
 
                                 <div class="employee-avatar">
-                                    {{ $initials ?: 'E' }}
+                                    @if ($employee->user?->profile_picture_url)
+                                        <img src="{{ $employee->user->profile_picture_url }}" alt="" loading="lazy">
+                                    @else
+                                        {{ $initials ?: 'E' }}
+                                    @endif
                                 </div>
 
                                 <div>
