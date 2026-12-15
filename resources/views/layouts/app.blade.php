@@ -6,6 +6,61 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
+    @auth
+        @unless (session('remembered'))
+            {{-- Without "Remember me", closing every tab of the app ends the login.
+                 Each open tab keeps a heartbeat in localStorage and removes it when
+                 it closes. A tab that opens with no other live tab, and that was not
+                 already part of this login, logs out before showing anything. --}}
+            <script>
+                (function () {
+                    try {
+                        var PREFIX = 'tempo-tab:';
+                        var STALE_MS = 2 * 60 * 1000;
+                        var fresh = @json((bool) session('fresh_login'));
+                        var known = sessionStorage.getItem('tempo-login') === '1';
+                        var now = Date.now();
+                        var otherTabOpen = false;
+
+                        for (var i = 0; i < localStorage.length; i++) {
+                            var key = localStorage.key(i);
+                            if (key && key.indexOf(PREFIX) === 0) {
+                                if (now - Number(localStorage.getItem(key)) < STALE_MS) {
+                                    otherTabOpen = true;
+                                } else {
+                                    localStorage.removeItem(key);
+                                }
+                            }
+                        }
+
+                        if (!fresh && !known && !otherTabOpen) {
+                            document.documentElement.style.visibility = 'hidden';
+                            var token = document.querySelector('meta[name="csrf-token"]').content;
+                            fetch(@json(route('logout')), {
+                                method: 'POST',
+                                headers: { 'X-CSRF-TOKEN': token },
+                                credentials: 'same-origin'
+                            }).finally(function () {
+                                location.replace('/login');
+                            });
+                            return;
+                        }
+
+                        sessionStorage.setItem('tempo-login', '1');
+                        var tabKey = PREFIX + Math.random().toString(36).slice(2);
+                        var beat = function () { localStorage.setItem(tabKey, String(Date.now())); };
+                        beat();
+                        setInterval(beat, 30000);
+                        addEventListener('pageshow', beat);
+                        addEventListener('pagehide', function () { localStorage.removeItem(tabKey); });
+                    } catch (e) {
+                        // Storage unavailable (private mode etc.): rely on the session cookie.
+                    }
+                })();
+            </script>
+        @endunless
+    @endauth
+
     <title>@yield('title', 'Tempo HR')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">

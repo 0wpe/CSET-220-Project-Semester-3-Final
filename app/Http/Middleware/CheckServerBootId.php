@@ -19,6 +19,15 @@ class CheckServerBootId
             $savedBootId = $request->session()->get('server_boot_id');
             $currentBootId = app('server.boot_id');
 
+            // A "Remember me" login survives server restarts, whether the old
+            // session is still around or was just rebuilt from the remember cookie.
+            if (Auth::viaRemember() || $request->session()->get('remembered') === true) {
+                $request->session()->put('server_boot_id', $currentBootId);
+                $request->session()->put('remembered', true);
+
+                return $next($request);
+            }
+
             if (!is_string($savedBootId) || !hash_equals($currentBootId, $savedBootId)) {
                 Auth::logout();
 

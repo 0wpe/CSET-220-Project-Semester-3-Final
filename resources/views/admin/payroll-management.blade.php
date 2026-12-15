@@ -446,6 +446,13 @@
         .payroll-actions a {
             min-width: 0;
         }
+
+        /* Long teams: the list scrolls inside its card so the page itself
+           still fits the window. */
+        .payroll-list {
+            max-height: max(260px, calc(100vh - 450px));
+            max-height: max(260px, calc(100dvh - 450px));
+        }
     }
 
     .action-button {

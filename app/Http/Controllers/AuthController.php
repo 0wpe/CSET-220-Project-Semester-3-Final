@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,10 +27,26 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        // Attempt to authenticate using the custom 'Users' table model
-        if (Auth::attempt($credentials, $request->boolean('remember'))) {
+        $remember = $request->boolean('remember');
+
+        try {
+            $authenticated = Auth::attempt($credentials, $remember);
+        } catch (QueryException $exception) {
+            // The users table has no remember_token column yet. Log in for
+            // this browser session only instead of failing the whole login.
+            report($exception);
+            $remember = false;
+            $authenticated = Auth::attempt($credentials, false);
+        }
+
+        if ($authenticated) {
             $request->session()->regenerate();
             $request->session()->put('server_boot_id', app('server.boot_id'));
+
+            // Without "Remember me" the browser is asked to end the login once
+            // every tab of the app is closed (see layouts/app.blade.php).
+            $request->session()->put('remembered', $remember);
+            $request->session()->flash('fresh_login', true);
 
             return $this->authenticatedRedirect(Auth::user());
         }
