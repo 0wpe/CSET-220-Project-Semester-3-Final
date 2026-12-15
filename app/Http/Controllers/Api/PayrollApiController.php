@@ -105,6 +105,12 @@ class PayrollApiController extends Controller
             $validated['month']
         )->startOfMonth()->toDateString();
 
+        if (Carbon::parse($month)->greaterThan(now()->startOfMonth())) {
+            return response()->json([
+                'message' => 'Payroll can only be generated for the current month or earlier months.',
+            ], 422);
+        }
+
         $payrollController = app(RegularPayrollController::class);
 
         $generated = 0;

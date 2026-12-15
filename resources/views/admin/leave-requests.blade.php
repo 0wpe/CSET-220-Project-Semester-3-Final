@@ -547,6 +547,22 @@
             font-size: 9px;
         }
     }
+
+    .leave-message {
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        border: 1px solid var(--color-border);
+        border-radius: 10px;
+        background: var(--color-surface);
+        color: var(--color-primary);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .leave-message.error {
+        border-color: rgba(198, 91, 91, .45);
+        color: #C65B5B;
+    }
 </style>
 
 @php
@@ -596,6 +612,18 @@
             Leave administration
         </div>
     </header>
+
+    @if(session('success'))
+        <div class="leave-message" role="status">{{ session('success') }}</div>
+    @endif
+
+    @if($errors->any())
+        <div class="leave-message error" role="alert">
+            @foreach($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
+        </div>
+    @endif
 
     <!-- Leave Overview -->
 

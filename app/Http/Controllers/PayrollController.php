@@ -225,6 +225,12 @@ class PayrollController extends Controller
     {
         $month = Carbon::parse($month)->startOfMonth()->toDateString();
 
+        if (Carbon::parse($month)->greaterThan(now()->startOfMonth())) {
+            return redirect()
+                ->route('admin.payroll', ['month' => Carbon::parse($month)->format('Y-m')])
+                ->with('error', 'Payroll can only be generated for the current month or earlier months.');
+        }
+
         $employees = Employee::all();
 
         $generated = 0;
