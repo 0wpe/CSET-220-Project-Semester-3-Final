@@ -685,6 +685,67 @@
         display: block;
         object-fit: cover;
     }
+
+    /* Shorter laptop screens: compact summary and breakdown so the page fits */
+    @media (min-width: 1100px) and (max-height: 860px) {
+        .payroll-container {
+            padding-top: 22px;
+            padding-bottom: 20px;
+        }
+
+        .payroll-summary {
+            min-height: 0;
+            margin-top: 14px;
+            padding: 16px 24px;
+        }
+
+        .summary-amount {
+            margin-top: 4px;
+            font-size: 32px;
+        }
+
+        .summary-footer {
+            margin-top: 8px;
+        }
+
+        .payroll-workspace {
+            margin-top: 20px;
+        }
+
+        .section-heading {
+            margin-bottom: 10px;
+        }
+
+        .payroll-details {
+            padding: 16px 20px;
+        }
+
+        .details-header {
+            margin-bottom: 14px;
+        }
+
+        .detail-row {
+            margin-bottom: 10px;
+        }
+
+        .calculation-warning {
+            margin-top: 10px;
+            padding: 9px 12px;
+        }
+
+        .payroll-actions {
+            gap: 8px;
+        }
+
+        .action-button {
+            min-height: 42px;
+        }
+
+        .payroll-list {
+            max-height: max(220px, calc(100vh - 360px));
+            max-height: max(220px, calc(100dvh - 360px));
+        }
+    }
 </style>
 
 <main class="payroll-container">
@@ -710,6 +771,7 @@
                     type="month"
                     name="month"
                     value="{{ $month }}"
+                    max="{{ now()->format('Y-m') }}"
                     onchange="this.form.submit()"
                     aria-label="Select payroll month"
                 >
