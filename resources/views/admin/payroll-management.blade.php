@@ -667,6 +667,17 @@
             font-size: 11px;
         }
     }
+
+    .employee-avatar {
+        overflow: hidden;
+    }
+
+    .employee-avatar img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+    }
 </style>
 
 <main class="payroll-container">
@@ -795,7 +806,11 @@
 
                         <div class="employee-info">
                             <div class="employee-avatar">
-                                {{ $initials }}
+                                @if ($employeePayroll->photo_url)
+                                    <img src="{{ $employeePayroll->photo_url }}" alt="" loading="lazy">
+                                @else
+                                    {{ $initials }}
+                                @endif
                             </div>
 
                             <div>

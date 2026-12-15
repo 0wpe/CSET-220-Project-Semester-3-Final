@@ -499,6 +499,17 @@
             margin-bottom: 20px;
         }
     }
+
+    .employee-avatar {
+        overflow: hidden;
+    }
+
+    .employee-avatar img {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+    }
 </style>
 
 <main class="attendance-page">
@@ -674,7 +685,11 @@
                     <div class="employee-identity">
 
                         <div class="employee-avatar">
-                            {{ $employee->initials }}
+                            @if ($employee->photo_url)
+                                <img src="{{ $employee->photo_url }}" alt="" loading="lazy">
+                            @else
+                                {{ $employee->initials }}
+                            @endif
                         </div>
 
                         <div>
